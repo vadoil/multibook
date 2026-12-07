@@ -213,6 +213,7 @@ export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 
 /** Содержимое единицы контента: тексты, слайды карусели, сцены рилса. */
 export type ContentData = {
+  studio?: import("@/lib/studio").Studio;
   hook: string; // первая строка / заголовок обложки
   caption: string; // текст поста или подпись
   cta: string;

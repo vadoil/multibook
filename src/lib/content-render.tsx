@@ -4,6 +4,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import type { ContentItem, Product } from "@/db/schema";
+import {imagesFor,portfolio} from "./editorial-images";
 import { formatPrice } from "./money";
 import { SITE } from "./site";
 
@@ -39,11 +40,14 @@ async function photo(url: string | undefined, w: number, h: number): Promise<str
   const hit = photoCache.get(key);
   if (hit) return hit;
   try {
+    let input:Buffer;
+    if(portfolio.some(p=>p.src===url)){input=await readFile(path.join(process.cwd(),"public",url))}else{
     const u = new URL(url);
     if (u.protocol !== "https:" || !/(^|\.)tildacdn\.com$/.test(u.hostname)) return null;
     const res = await fetch(u, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) return null;
-    const out = await sharp(Buffer.from(await res.arrayBuffer())).rotate().resize(w, h, { fit: "cover", position: "attention" }).jpeg({ quality: 84 }).toBuffer();
+    input=Buffer.from(await res.arrayBuffer());}
+    const out = await sharp(input).rotate().resize(w, h, { fit: "cover", position: "attention" }).jpeg({ quality: 84 }).toBuffer();
     const data = `data:image/jpeg;base64,${out.toString("base64")}`;
     if (photoCache.size > 60) photoCache.delete(photoCache.keys().next().value!);
     photoCache.set(key, data);
@@ -75,7 +79,7 @@ async function feedFrame(item: ContentItem, p: Product | null, n: number) {
   const count = total > 1 ? `${n + 1} / ${total}` : undefined;
   const tpl = item.data.template;
   const last = item.kind === "carousel" && total > 1 && n === total - 1;
-  const src = p?.images[s.image] ?? p?.images[0];
+  const src = imagesFor(p,item.angle)[s.image] ?? imagesFor(p,item.angle)[0];
 
   if (last) {
     const img = await photo(src, 640, 640);
@@ -107,7 +111,7 @@ async function feedFrame(item: ContentItem, p: Product | null, n: number) {
             {s.text && <div style={{ display: "flex", marginTop: 26, fontFamily: "Sans", fontSize: 38, lineHeight: 1.38, maxWidth: 860 }}>{s.text}</div>}
             {n === 0 && p && (
               <div style={{ display: "flex", marginTop: 36 }}>
-                <div style={{ display: "flex", background: C.card, color: C.ink, borderRadius: 999, padding: "16px 32px", fontFamily: "Sans", fontWeight: 600, fontSize: 32 }}>{rub(formatPrice(p.price))}</div>
+                <div style={{ display: "flex", background: C.card, color: C.ink, borderRadius: 999, padding: "16px 32px", fontFamily: "Sans", fontWeight: 600, fontSize: 32 }}>{item.angle==="business"?"Рассчитать тираж":rub(formatPrice(p.price))}</div>
               </div>
             )}
           </div>
@@ -141,7 +145,7 @@ async function feedFrame(item: ContentItem, p: Product | null, n: number) {
 async function reelFrame(item: ContentItem, p: Product | null, n: number, layer: Layer) {
   const { w, h } = SIZES.reel;
   const s = { ...item.data.scenes[n], overlay: rub(item.data.scenes[n].overlay) };
-  const img = layer === "text" ? null : await photo(p?.images[s.image] ?? p?.images[0], w, h);
+  const img = layer === "text" ? null : await photo(imagesFor(p,item.angle)[s.image] ?? imagesFor(p,item.angle)[0], w, h);
   const last = n === item.data.scenes.length - 1;
   return (
     <div style={{ width: w, height: h, display: "flex", position: "relative", background: layer === "text" ? "transparent" : C.ink }}>

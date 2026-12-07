@@ -67,3 +67,9 @@ body {
     transition: none !important;
   }
 }
+
+@theme {
+  --color-press: #103d3c;
+  --color-sun: #ffda62;
+  --color-stock: #faf8f1;
+}

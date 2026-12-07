@@ -23,7 +23,7 @@ export function CookieNotice() {
   return (
     <aside className="cookie-notice" role="region" aria-label="Уведомление о cookie">
       <p>
-        Сайт использует только необходимые cookie: чтобы вы оставались в кабинете, а корзина не терялась. Счётчиков и рекламных cookie нет.{" "}
+        Используем только необходимые cookie.{" "}
         <Link href="/privacy#cookie">Подробнее</Link>
       </p>
       <button

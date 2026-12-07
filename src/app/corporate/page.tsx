@@ -1,3 +1,4 @@
+import { GiftBrief } from "@/components/corporate/GiftShowcase";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CorporateGallery } from "@/components/corporate/CorporateGallery";
@@ -27,9 +28,10 @@ export default function CorporatePage() {
       <section className="corporate-hero" aria-labelledby="corporate-title">
         <div className="corporate-hero-title"><p className="corporate-maker"><ServiceIcon kind="corporate" />Печатаем и собираем сами</p><h1 id="corporate-title" className="font-display">Блокноты<br />с вашим брендом.</h1></div>
         <div className="corporate-hero-gallery"><CorporateGallery photos={portfolio} label="Портфолио корпоративных блокнотов" /></div>
-        <div className="corporate-hero-copy"><p>Сувенир для клиентов или фирменный блокнот для команды. Дисковый переплёт позволяет собрать блокнот под задачу: свои обложки, страницы и диски.</p><div className="corporate-actions"><a className="store-tab corporate-primary" href={`mailto:${SITE.emailCorporate}`}><MailIcon />Обсудить тираж</a><StoreTabLink href="#details" icon={<CategoryTabIcon type="Обложки" />}>Варианты оформления</StoreTabLink></div></div>
+        <div className="corporate-hero-copy"><p>Сувенир для клиентов или фирменный блокнот для команды. Дисковый переплёт позволяет собрать блокнот под задачу: свои обложки, страницы и диски.</p><div className="corporate-actions"><a className="store-tab corporate-primary" href="#brief"><MailIcon />Запросить расчёт</a><StoreTabLink href="#details" icon={<CategoryTabIcon type="Обложки" />}>Варианты оформления</StoreTabLink></div></div>
       </section>
 
+      <GiftBrief email={SITE.emailCorporate} />
       <section className="corporate-custom" aria-labelledby="corporate-custom-title">
         <div className="corporate-section-heading"><ServiceIcon kind="corporate" /><h2 id="corporate-custom-title" className="font-display">Что можно сделать</h2></div>
         <ul className="corporate-options">

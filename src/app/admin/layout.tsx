@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
           ))}
         </nav>
-        <span className="ml-auto text-sm text-muted">{admin.email}</span>
+        <span className="ml-auto max-w-full break-all text-sm text-muted">{admin.email}</span>
       </div>
       <div className="flex flex-wrap gap-2 pt-3 text-xs">
         {[

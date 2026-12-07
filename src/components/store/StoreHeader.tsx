@@ -9,6 +9,7 @@ import { StoreNavIcon, type StoreNavKind } from "./StoreNavIcon";
 import { DesignVariantNav } from "../design/DesignVariantNav";
 
 const navigation = [
+  { href: "/corporate", label: "Бизнес-подарки", icon: "gift" },
   { href: "/catalog", label: "Магазин", icon: "shop" },
   { href: "/constructor", label: "Конструктор", icon: "constructor" },
   { href: "/video", label: "Как устроен блокнот", icon: "binding" },
@@ -104,7 +105,7 @@ export function StoreHeader({ previewEnabled = false }: { previewEnabled?: boole
           </button>
         </div>
       </div>
-      {previewEnabled && pathname === "/" && <DesignVariantNav />}
+      {previewEnabled && pathname.startsWith("/design-preview") && <DesignVariantNav />}
       {open && (
         <nav
           id="store-mobile-menu"

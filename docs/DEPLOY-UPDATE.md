@@ -6,8 +6,8 @@
 
 На сервере 2 ГБ памяти, поэтому собираем на рабочем компьютере, а не там.
 
-1. Закоммитить изменения. Собрать с адресом сайта: `$env:SITE_URL = "https://sport-brend.ru"; npm run build`.
-2. Собрать папку релиза: из `.next/standalone` взять `.next` (без `node_modules`), `server.js`, `package.json`, `assets`; добавить `.next/static`, `public`, `scripts/db-upgrade.cjs` и файл `RELEASE_SHA` с полным хешем. Файл `.env` из standalone не брать.
+1. Закоммитить изменения. Собрать с адресом сайта: `$env:SITE_URL = "https://sport-brend.ru"; npm run build && npm run build:studio && node scripts/test-studio.cjs`.
+2. Собрать папку релиза: из `.next/standalone` взять `.next` (без `node_modules`), `server.js`, `package.json`, `assets`; добавить `.next/static`, `public`, `scripts/db-upgrade.cjs`, `.next/editorial-agent.cjs` как `scripts/editorial-agent.cjs` и файл `RELEASE_SHA` с полным хешем. Файл `.env` из standalone не брать.
 3. Упаковать в `release.tar.gz` и скопировать: `scp release.tar.gz root@31.129.99.195:/root/mb-release.tar.gz`.
 4. Запустить на сервере `scripts/deploy-preview.sh <хеш>`. Скрипт делает копию базы, раскладывает релиз, добавляет недостающие колонки, поднимает пробный экземпляр на порту 4318 и проверяет страницы. Только после этого переключает `current` и перезапускает службу; при ошибке возвращает прежний релиз.
 

@@ -11,6 +11,7 @@ const add = (table, col, type) => {
   console.log(`+ ${table}.${col}`);
 };
 
+add("products", "featured", "integer NOT NULL DEFAULT 0");
 add("products", "ozon_url", "text");
 add("products", "ozon_sku", "text");
 add("products", "ozon_stock", "integer");

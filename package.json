@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
+    "build:studio": "esbuild scripts/editorial-agent.ts --bundle --platform=node --target=node22 --external:better-sqlite3 --outfile=.next/editorial-agent.cjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "drizzle-kit push",

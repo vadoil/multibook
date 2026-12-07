@@ -1,0 +1,4 @@
+interface:
+  display_name: "Редакция Multibook"
+  short_description: "Сюжеты и тексты про деловые подарки"
+  default_prompt: "Используй $multibook-content-factory, проверь очередь и продолжи ближайшее задание до проверки редактором."

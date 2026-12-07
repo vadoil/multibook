@@ -3,6 +3,10 @@
 Интернет-магазин модульных блокнотов на дисках (multi-book.ru). Next.js 16 (App Router, Turbopack), React 19, TypeScript 5, Tailwind CSS v4, SQLite + Drizzle ORM.
 Тексты сайта — на русском. Подробный план и решения — `docs/PLAN.md`, заметки для Claude — `CLAUDE.md`.
 
+## Редакция Multibook
+
+По поручению владельца Codex также ведёт контент-завод и его логику. Для работы с материалами откройте `.agents/skills/multibook-content-factory/SKILL.md` и `docs/content-factory/CODEX.md`. Выпуск ручной. Остальные роли сохраняются.
+
 ## Кто что делает
 - **Codex — визуальный дизайн**: вёрстка, типографика, цвет, сетки, анимации, мобильная версия, состояния (hover/focus/пусто/загрузка).
 - **Claude — логика**: данные, оплата, доставка, вход, админ-действия. Codex эти части не меняет.

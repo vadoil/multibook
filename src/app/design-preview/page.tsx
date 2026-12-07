@@ -14,7 +14,7 @@ export default function ConceptsIndex() {
         <BrandGlyph />
         multibook
       </Link>
-      <p className="mc-index-label">Три взгляда на один блокнот</p>
+      <Link style={{display:"block",padding:"16px",marginBlock:20,background:"var(--color-press)",color:"white",borderRadius:10}} href="/">Новая витрина · Бизнес-подарки →</Link><p className="mc-index-label">Три взгляда на один блокнот</p>
       <h1>
         Как будет выглядеть
         <br />

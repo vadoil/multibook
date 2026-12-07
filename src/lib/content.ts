@@ -2,12 +2,14 @@ import "server-only";
 import type { ContentData, ContentItem, ContentKind, ContentStatus, Product } from "@/db/schema";
 import { AI_MODEL, aiJson, aiReady } from "./ai";
 import { formatPrice } from "./money";
+import {portfolio,imagesFor} from "./editorial-images";
 import { SITE } from "./site";
 
 export const KIND_LABELS: Record<ContentKind, string> = { post: "Пост", carousel: "Карусель", reel: "Рилс" };
 export const STATUS_LABELS: Record<ContentStatus, string> = { draft: "Черновик", review: "На проверке", approved: "Утверждено", published: "Опубликовано" };
 
 export const ANGLES = [
+  { v:"business",label:"Бизнес-подарки и тиражи",brief:"Выбери конкретный повод для подарка команде, партнёрам или участникам встречи. Покажи полезную деталь. Пригласи обсудить тираж. Не обещай условия и цены розничной карточки для заказа с логотипом." },
   { v: "review", label: "Обзор товара", brief: "Покажи товар крупно: что это, из чего сделан, для кого." },
   { v: "how", label: "Как это устроено", brief: "Объясни дисковый переплёт: листы снимаются и встают обратно, блоки и обложки меняются." },
   { v: "planning", label: "Сценарий использования", brief: "Один конкретный сценарий: планирование недели, учёба, рабочие заметки или дневник." },
@@ -87,7 +89,14 @@ export function normalizeData(raw: Raw, kind: ContentKind, p: Pick<Product, "ima
 }
 
 /** Запасной вариант без ИИ: собирает черновик из полей карточки. */
-function templateDraft(p: Product, kind: ContentKind): Raw {
+function templateDraft(p: Product, kind: ContentKind,angle:Angle): Raw {
+  if(angle==="business"){
+    const slides=[
+      {title:"А что останется после конференции?",text:"В первый день пригодится программа.",image:2},
+      {title:"На следующий день",text:"Снимите расписание с дисков. Записи со встреч оставьте.",image:3},
+      {title:"На следующую встречу",text:"Добавьте чистые листы. Обложка с вашим логотипом останется.",image:4}];
+    return {title:"Блокнот после конференции",hook:slides[0].title,caption:"Представьте, что на первой странице стоит расписание выступлений. Завтра его можно снять с дисков, а на освободившееся место поставить лист для следующих встреч.",cta:"Обсудить тираж",slides:kind==="carousel"?slides:slides.slice(0,1),scenes:slides.map(s=>({image:s.image,seconds:5,overlay:s.title,voice:s.text}))};
+  }
   const a = p.attrs;
   const name = p.shortTitle || p.title;
   const bits = [a.format && `Формат ${a.format}`, a.material && `обложка: ${a.material}`, a.sheets && `${a.sheets} листов`, a.ruling && `линовка: ${RULING[a.ruling]}`].filter(Boolean) as string[];
@@ -132,26 +141,27 @@ export async function generateContent(p: Product, kind: ContentKind, angle: Angl
     try {
       const raw = await aiJson<Raw>(
         SYSTEM,
-        `Сделай ${KIND_LABELS[kind].toLowerCase()} для ВКонтакте, Telegram и Instagram по этой карточке товара.\n\nУгол подачи: ${brief}${note ? `\nПожелание редактора: ${note.slice(0, 400)}` : ""}\n\nКарточка товара:\n${facts(p)}\n\nФорма ответа (JSON):\n${SHAPES[kind]}`,
+        `Сделай ${KIND_LABELS[kind].toLowerCase()} для ВКонтакте, Telegram и Instagram по этой карточке товара.\n\nУгол подачи: ${brief}${note ? `\nПожелание редактора: ${note.slice(0, 400)}` : ""}\n\nКарточка товара:\n${angle==="business"?"Примеры разных заказов типографии. Не указывай цены и сроки. Фото с нулевого индекса "+JSON.stringify(portfolio.map(x=>x.title)):facts(p)}\n\nФорма ответа (JSON):\n${SHAPES[kind]}`,
       );
-      return { title: clip(raw.title, 120) || `${KIND_LABELS[kind]}: ${p.shortTitle}`, data: normalizeData(raw, kind, p), source: AI_MODEL };
+      return { title: clip(raw.title, 120) || `${KIND_LABELS[kind]}: ${p.shortTitle}`, data: normalizeData(raw, kind, {images:imagesFor(p,angle)}), source: AI_MODEL };
     } catch (e) {
-      const raw = templateDraft(p, kind);
-      return { title: raw.title!, data: normalizeData(raw, kind, p), source: "шаблон", warning: (e as Error).message };
+      const raw = templateDraft(p, kind,angle);
+      return { title: raw.title!, data: normalizeData(raw, kind, {images:imagesFor(p,angle)}), source: "шаблон", warning: (e as Error).message };
     }
   }
-  const raw = templateDraft(p, kind);
-  return { title: raw.title!, data: normalizeData(raw, kind, p), source: "шаблон" };
+  const raw = templateDraft(p, kind,angle);
+  return { title: raw.title!, data: normalizeData(raw, kind, {images:imagesFor(p,angle)}), source: "шаблон" };
 }
 
 export const productLink = (p: Pick<Product, "slug"> | null) => (p ? `${SITE.url}/product/${p.slug}` : SITE.url);
 
 /** Единое поле: готовый текст публикации — его копируют, скачивают или отправляют в соцсеть. */
-export function composeFinal(item: Pick<ContentItem, "kind" | "data">, p: Pick<Product, "slug"> | null): string {
+export const destination=(item:Pick<ContentItem,"angle">,p:Pick<Product,"slug">|null)=>item.angle==="business"?SITE.url+"/corporate#brief":productLink(p);
+export function composeFinal(item: Pick<ContentItem, "kind" | "data" | "angle">, p: Pick<Product, "slug"> | null): string {
   const d = item.data;
   const tags = d.hashtags.map((h) => `#${h}`).join(" ");
   const head = item.kind === "post" ? [d.hook, d.caption] : [d.caption];
-  return [...head, [d.cta, productLink(p)].filter(Boolean).join("\n"), tags].filter(Boolean).join("\n\n");
+  return [...head, [d.cta, destination(item,p)].filter(Boolean).join("\n"), tags].filter(Boolean).join("\n\n");
 }
 
 /** Раскадровка рилса или тексты слайдов — для файла в архиве и для тех, кто монтирует сам. */
