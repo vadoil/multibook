@@ -39,7 +39,8 @@ export function StoreFooter() {
         <span>
           {SITE.seller.short} · ОГРНИП {SITE.seller.ogrnip} · ИНН {SITE.seller.inn}
         </span>
-        <Link href="/privacy">Политика конфиденциальности</Link>
+        <Link href="/privacy">Политика обработки данных</Link>
+        <Link href="/consent">Согласие на обработку</Link>
       </div>
     </footer>
   );
