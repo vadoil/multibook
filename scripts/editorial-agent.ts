@@ -1,10 +1,20 @@
 // Both Codex and Claude use this protocol. Only reviewed drafts can leave the editor.
+import { attach, mediaFor } from "../src/lib/studio-media";
 import { eq } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import { db, schema } from "../src/db";
 import { task, receive, enqueue } from "../src/lib/studio";
 const [op, id] = process.argv.slice(2);
 function run() {
+  if (op === "attach") {
+    const x = JSON.parse(readFileSync(0, "utf8"));
+    return attach(
+      x.id,
+      x.version,
+      x.frames.map((b: string) => Buffer.from(b, "base64")),
+      x.video ? Buffer.from(x.video, "base64") : undefined,
+    );
+  }
   if (op === "products")
     return db
       .select({ id: schema.products.id, title: schema.products.shortTitle, stock: schema.products.stock })
@@ -26,6 +36,10 @@ function run() {
         id: c.id,
         title: c.title,
         stage: c.status,
+        version: c.updatedAt.getTime(),
+        media: !!mediaFor(c),
+        planned: c.data.studio?.planned,
+        channel: c.data.studio?.channel,
         waitingForAgent: !!c.data.studio?.pending,
         format: c.data.studio?.mode ?? c.kind,
       }));

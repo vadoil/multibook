@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { strToU8, zipSync } from "fflate";
 import { db, schema } from "@/db";
 import { currentUser } from "@/lib/auth";
+import { mediaFor, mediaReady, readMedia } from "@/lib/studio-media";
 import { current } from "@/lib/studio";
 import { destination, composeFinal, composeScript, frameCount } from "@/lib/content";
 import { renderFrame } from "@/lib/content-render";
@@ -24,14 +25,20 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const s = item.data.studio;
   if (s && (s.pending || !current(item, p) || !["approved", "published"].includes(item.status)))
     return new Response("Требуется проверка", { status: 409 });
+  const media = mediaFor(item);
+  if (s && (s.media || s.mode === "story") && !mediaReady(item)) return new Response("Обновите файлы выпуска", { status: 409 });
   const files: Record<string, Uint8Array> = {
     "текст.txt": strToU8(composeFinal(item, p)),
     [item.kind === "reel" ? "раскадровка.txt" : "слайды.txt"]: strToU8(composeScript(item)),
   };
-  for (let n = 0; n < frameCount(item); n++)
-    files[`${item.kind === "reel" ? "кадр" : "слайд"}-${String(n + 1).padStart(2, "0")}.png`] = new Uint8Array(
-      await renderFrame(item, p, n),
-    );
+  if (media?.video) {
+    files["reel.mp4"] = new Uint8Array(readMedia(media.video));
+    files["cover.png"] = new Uint8Array(readMedia(media.frames[0]));
+  } else
+    for (let n = 0; n < frameCount(item); n++)
+      files[`${item.kind === "reel" ? "кадр" : "слайд"}-${String(n + 1).padStart(2, "0")}.png`] = new Uint8Array(
+        await renderFrame(item, p, n),
+      );
   if (s) {
     files["редактору.txt"] = strToU8([s.proof, ...(s.openings ?? [])].join("\n\n"));
     if (s.mode === "article" || s.mode === "review") {
@@ -55,6 +62,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   return new Response(new Uint8Array(zip), {
     headers: {
       "content-type": "application/zip",
+      "cache-control": "private, no-store",
       "content-disposition": `attachment; filename="multibook-content-${item.id}.zip"`,
     },
   });

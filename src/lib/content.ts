@@ -50,6 +50,7 @@ const SYSTEM = `Ты редактор соцсетей бренда Multibook: �
 - Запрещено: «это не просто X, это Y», перечни «без X, без Y, без Z», риторические вопросы с ответом, «погрузитесь», «идеальный», «уникальный», «незаменимый», длинное тире, строка из одного слова на каждую строчку, эмодзи в начале каждой строки.
 - Эмодзи: не больше двух на текст, можно ни одного.
 - Хэштеги: 4–6, по-русски, без пробелов, без #, конкретные (например «блокнотнадисках», «ежедневник», «планирование»).
+- На обложке фото во весь кадр. В title первого слайда или overlay первого кадра дай одну короткую разговорную фразу, которую хочется дочитать. Оставь text первой картинки пустым. Логотип и рубрику поставит макет. Ответ дай дальше в ролике, карусели или тексте поста.
 - Текст на слайдах и в кадрах короткий: заголовок до 34 знаков, текст до 110 знаков, надпись в кадре рилса до 38 знаков.
 - Отвечай только JSON без пояснений.`;
 
@@ -77,6 +78,7 @@ export function normalizeData(raw: Raw, kind: ContentKind, p: Pick<Product, "ima
   }));
   const hook = clip(raw.hook, 90);
   return {
+    cover: "full",
     hook,
     caption: clip(raw.caption, 2200),
     cta: clip(raw.cta, 120),
@@ -92,7 +94,7 @@ export function normalizeData(raw: Raw, kind: ContentKind, p: Pick<Product, "ima
 function templateDraft(p: Product, kind: ContentKind,angle:Angle): Raw {
   if(angle==="business"){
     const slides=[
-      {title:"А что останется после конференции?",text:"В первый день пригодится программа.",image:2},
+      {title:"А что останется после конференции?",text:"",image:2},
       {title:"На следующий день",text:"Снимите расписание с дисков. Записи со встреч оставьте.",image:3},
       {title:"На следующую встречу",text:"Добавьте чистые листы. Обложка с вашим логотипом останется.",image:4}];
     return {title:"Блокнот после конференции",hook:slides[0].title,caption:"Представьте, что на первой странице стоит расписание выступлений. Завтра его можно снять с дисков, а на освободившееся место поставить лист для следующих встреч.",cta:"Обсудить тираж",slides:kind==="carousel"?slides:slides.slice(0,1),scenes:slides.map(s=>({image:s.image,seconds:5,overlay:s.title,voice:s.text}))};
@@ -102,10 +104,12 @@ function templateDraft(p: Product, kind: ContentKind,angle:Angle): Raw {
   const bits = [a.format && `Формат ${a.format}`, a.material && `обложка: ${a.material}`, a.sheets && `${a.sheets} листов`, a.ruling && `линовка: ${RULING[a.ruling]}`].filter(Boolean) as string[];
   const about = bits.length ? `${bits.join(", ")}.` : "";
   const n = Math.max(1, p.images.length);
+  const headline = angle==="gift"?"Что написать на первой странице?":angle==="planning"?"Опять переписывать список на понедельник?":"Куда переставить лист со встречи?";
+  const intro = angle==="gift"?"Начните с записки от руки. Когда человеку понадобится место для своих планов, записку можно снять и сохранить.":angle==="planning"?"Если осталось два дела, перенесите весь лист на новую неделю. Телефоны и пометки на полях переедут вместе с ним.":"Записали правки на первой свободной странице? Снимите лист с дисков и вставьте рядом с остальными заметками по проекту.";
   const base = {
     title: `${KIND_LABELS[kind]}: ${name}`,
-    hook: name.slice(0, 34),
-    caption: `${name}. ${about}\n\nЛисты держатся на дисках: их можно снять, переставить и вернуть обратно. Когда блок закончится, обложка останется, а листы поменяете на новые.\n\nЦена ${formatPrice(p.price)}.`,
+    hook: headline,
+    caption: `${intro}\n\n${name}. ${about}\n\nЦена ${formatPrice(p.price)}.`,
     cta: "Посмотреть и заказать на сайте",
     hashtags: ["блокнотнадисках", "multibook", "ежедневник", "планирование"],
   };
@@ -114,7 +118,7 @@ function templateDraft(p: Product, kind: ContentKind,angle:Angle): Raw {
       ...base,
       music: "спокойная акустика, тёплая",
       scenes: [
-        { seconds: 3, image: 0, overlay: name.slice(0, 38), voice: `Это ${name}.` },
+        { seconds: 3, image: 0, overlay: headline, voice: headline },
         { seconds: 3, image: 1 % n, overlay: "Листы снимаются", voice: "Листы держатся на дисках и снимаются без колец и замков." },
         { seconds: 3, image: 2 % n, overlay: "И встают обратно", voice: "Переставьте их в любом порядке и верните на место." },
         { seconds: 3, image: 3 % n, overlay: about.slice(0, 38) || "Блок можно заменить", voice: about || "Когда блок закончится, поставьте новый." },
@@ -125,14 +129,14 @@ function templateDraft(p: Product, kind: ContentKind,angle:Angle): Raw {
     return {
       ...base,
       slides: [
-        { title: name.slice(0, 34), text: "Блокнот на дисках", image: 0 },
+        { title: headline, text: "", image: 0 },
         { title: "Листы снимаются", text: "Достаньте лист, перенесите в другой раздел и верните обратно.", image: 1 % n },
         { title: "Блок меняется", text: "Закончились листы — ставите новый блок в ту же обложку.", image: 2 % n },
         { title: "Что внутри", text: about || "Обложка, блок листов и диски.", image: 3 % n },
         { title: formatPrice(p.price), text: "Заказать на сайте с доставкой СДЭК.", image: 0 },
       ],
     };
-  return { ...base, slides: [{ title: name.slice(0, 34), text: about.slice(0, 70), image: 0 }] };
+  return { ...base, slides: [{ title: headline, text: "", image: 0 }] };
 }
 
 export async function generateContent(p: Product, kind: ContentKind, angle: Angle, note: string): Promise<{ title: string; data: ContentData; source: string; warning?: string }> {

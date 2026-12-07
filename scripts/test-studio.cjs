@@ -56,6 +56,32 @@ try {
     db.exec("update products set price=price-1");
     assert.deepEqual(cli("submit", r), { id, status: "review" });
     cli("submit", r, true);
+    const version = cli("list").find((row) => row.id === id).version;
+    cli("attach", { id, version, frames: ["YWJj"] }, true);
+    if (mode === "post") {
+      const { crc32, deflateSync } = require("node:zlib");
+      const word = (n) => {
+        const buf = Buffer.alloc(4);
+        buf.writeUInt32BE(n);
+        return buf;
+      };
+      function chunk(name, data) {
+        const bytes = Buffer.concat([Buffer.from(name), data]);
+        return Buffer.concat([word(data.length), bytes, word(crc32(bytes))]);
+      }
+      const image = Buffer.concat([
+        Buffer.from("89504e470d0a1a0a", "hex"),
+        chunk("IHDR", Buffer.concat([word(1080), word(1350), Buffer.from([8, 0, 0, 0, 0])])),
+        chunk("IDAT", deflateSync(Buffer.alloc(1081 * 1350))),
+        chunk("IEND", Buffer.alloc(0)),
+      ]).toString("base64");
+      const files = { id, version, frames: [image] };
+      cli("attach", { ...files, frames: [image, image] }, true);
+      cli("attach", { ...files, video: "YWJj" }, true);
+      assert.equal(cli("attach", files).frames, 1);
+      assert.equal(cli("list").find((row) => row.id === id).media, true);
+      cli("attach", files, true);
+    }
   }
   assert.ok(cli("list").every((x) => x.stage === "review" && !x.waitingForAgent));
   console.log("Six formats, weekly deduplication, source checks, version conflicts and replay passed");

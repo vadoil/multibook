@@ -1,4 +1,5 @@
 import "server-only";
+import {mediaFor,readMedia} from "./studio-media";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
@@ -69,6 +70,26 @@ function Mark({ color, count }: { color: string; count?: string }) {
       {count ? <div style={{ display: "flex", fontFamily: "Sans", fontSize: 26, opacity: 0.85 }}>{count}</div> : <div style={{ display: "flex" }} />}
     </div>
   );
+}
+
+async function fullCover(item:ContentItem,p:Product|null,layer:Layer) {
+ const reel=item.kind==="reel", {w,h}=reel?SIZES.reel:SIZES.feed;
+ const row=reel?item.data.scenes[0]:item.data.slides[0];
+ const title=rub(("overlay" in row?row.overlay:row.title)||item.data.hook||item.title);
+ const photos=imagesFor(p,item.angle);
+ const src=layer==="text"?null:await photo(photos[row.image]??photos[0],w,h);
+ const ink="#fff8eb";
+ return <div style={{display:"flex",position:"relative",width:w,height:h,background:layer==="text"?"transparent":"#103d3c",color:ink}}>
+ {src&&<img width={w} height={h} src={src} style={{position:"absolute",top:0,left:0}}/>}
+ {layer!=="bg"&&<div style={{display:"flex",flexDirection:"column",justifyContent:"space-between",width:w,height:h,padding:reel?"180px 155px 405px 74px":"70px 74px 86px",backgroundImage:"linear-gradient(180deg,rgba(4,26,25,0.68) 0%,rgba(4,26,25,0.05) 32%,rgba(4,26,25,0.83) 100%)"}}>
+ <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+ <div style={{display:"flex",alignItems:"center",fontFamily:"Serif",fontSize:64,letterSpacing:-3}}>
+ <svg width="54" height="54" viewBox="0 0 48 48" style={{marginRight:14}}><path fill="none" stroke={ink} strokeWidth="2.7" d="M15 36V13h5l7 13 7-13h5v23M20 36V23l7 12 7-12v13M6 15h9M6 24h9M6 33h9"/></svg>multibook</div>
+ <span style={{fontFamily:"Sans",fontSize:26,letterSpacing:2}}>{item.angle==="business"?"ДЛЯ КОМАНДЫ":"ВИТРИНА"}</span>
+ </div>
+ <div style={{display:"flex",flexDirection:"column",fontFamily:"Serif",fontSize:fit(title,112,88,34),letterSpacing:-3,lineHeight:1}}>
+ <div style={{width:84,height:7,background:"#ffda62",marginBottom:24}}/>{title}</div></div>}
+ </div>
 }
 
 async function feedFrame(item: ContentItem, p: Product | null, n: number) {
@@ -184,9 +205,11 @@ async function reelFrame(item: ContentItem, p: Product | null, n: number, layer:
 
 /** PNG кадра: слайд ленты (1080×1350) или кадр рилса (1080×1920). */
 export async function renderFrame(item: ContentItem, p: Product | null, n: number, layer: Layer = "full"): Promise<Buffer> {
+  const frame=mediaFor(item)?.frames[n];
+  if(frame && layer==="full")return readMedia(frame);
   const reel = item.kind === "reel";
   const size = reel ? SIZES.reel : SIZES.feed;
-  const jsx = reel ? await reelFrame(item, p, n, layer) : await feedFrame(item, p, n);
+  const jsx = n===0&&item.data.cover==="full"?await fullCover(item,p,layer):reel ? await reelFrame(item, p, n, layer) : await feedFrame(item, p, n);
   const res = new ImageResponse(jsx, { width: size.w, height: size.h, fonts: await fonts() });
   return Buffer.from(await res.arrayBuffer());
 }

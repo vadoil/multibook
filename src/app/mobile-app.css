@@ -59,9 +59,7 @@
   .store-body:has(.mobile-tabbar) .wp-copy h1 { font-size: clamp(30px, 9.2vw, 38px); }
   .store-body:has(.mobile-tabbar):has(.product-purchase) { padding-bottom: calc(var(--mobile-nav-height) + 144px + env(safe-area-inset-bottom)); }
   html:has(.mobile-tabbar):has(.product-purchase),
-  html:has(.mobile-tabbar):has([data-constructor-purchase]) { scroll-padding-bottom: calc(220px + env(safe-area-inset-bottom)); }
   .store-body:has(.mobile-tabbar) .product-purchase,
-  .store-body:has(.mobile-tabbar) [data-constructor-purchase] { bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); padding-bottom: 12px; }
   .store-body:has(.mobile-tabbar) .product-purchase-action > a { display: none; }
   .catalog-page { padding-top: 24px; }
   .catalog-page h1 { font-size: 36px; }

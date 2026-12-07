@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { mediaReady } from "@/lib/studio-media";
 import { imagesFor } from "@/lib/editorial-images";
 import { enqueue, current, match, modes, nextTime, type Mode } from "@/lib/studio";
 import { revalidatePath } from "next/cache";
@@ -24,7 +26,7 @@ export async function createContent(fd: FormData) {
   const admin = await requireAdmin();
   const productId = Number(fd.get("productId"));
   const mode = String(fd.get("kind")) as Mode;
-  if (!Object.hasOwn(modes, mode)) redirect("/admin/content");
+  if (!Object.hasOwn(modes, mode)) redirect("/admin/content?error=" + encodeURIComponent("Выберите хотя бы один формат"));
   const kind: ContentKind = mode === "story" || mode === "quick" ? "reel" : mode === "carousel" ? "carousel" : "post";
   const angle = (ANGLES.find((a) => a.v === fd.get("angle"))?.v ?? "review") as Angle;
   const p = getProduct(productId);
@@ -34,6 +36,14 @@ export async function createContent(fd: FormData) {
     .slice(0, 2200);
   if (!p.isActive || !p.images.length)
     redirect("/admin/content?error=" + encodeURIComponent("Нужен активный товар с фотографией"));
+  const formats = [...new Set(fd.getAll("kind").map(String))].filter((v) => Object.hasOwn(modes, v)) as Mode[];
+  if (formats.length > 1) {
+    const series = randomUUID();
+    const ids = db.transaction(() => formats.map((m) => enqueue(p.id, m, brief, angle, admin.email, series).id), {
+      behavior: "immediate",
+    });
+    redirect("/admin/content?ids=" + ids.join(",") + "#production");
+  }
   if (fd.get("engine") !== "router" || ["article", "review", "story"].includes(mode)) {
     const { id } = enqueue(p.id, mode, brief, angle, admin.email);
     redirect("/admin/content/" + id);
@@ -129,11 +139,14 @@ export async function saveContent(id: number, fd: FormData) {
   );
   if (item.status === "published" || Number(fd.get("version")) !== item.updatedAt.getTime())
     redirect(msg(id, "error", "Карточка изменилась или уже опубликована. Обновите страницу."));
+  data.cover = item.data.cover;
   const studio = item.data.studio;
   if (studio) {
     if (studio.mode === "article") data.caption = s("caption").trim().slice(0, 16000);
     data.studio = {
       ...studio,
+      channel: s("channel").trim().slice(0, 64),
+      planned: /^\d{4}-\d{2}-\d{2}$/.test(s("planned")) ? s("planned") : "",
       permission: fd.get("permission") === "yes",
       proof: s("proof").trim().slice(0, 3000),
       url: undefined,
@@ -190,6 +203,14 @@ export async function setContentStatus(id: number, status: ContentStatus, versio
   };
   if (!allowed[c.status].includes(status)) redirect(msg(id, "error", "Проверьте этап"));
   const studio = c.data.studio;
+  if (
+    studio &&
+    (studio.mode === "story" || studio.media) &&
+    (status === "approved" || status === "published") &&
+    c.status !== "published" &&
+    !mediaReady(c)
+  )
+    redirect(msg(id, "error", "Загрузите готовые файлы для этой версии"));
   if (
     status !== "draft" &&
     c.status !== "published" &&

@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
-import { cart } from "@/lib/cart";
+import { useEffect, useId, useRef, useMemo, useState } from "react";
+import { cart, useCart } from "@/lib/cart";
 import { FORMATS, type FormatKey } from "@/lib/formats";
 import { formatPrice } from "@/lib/money";
 import { NotebookPreview, type NotebookLook, type Ruling } from "./NotebookPreview";
@@ -174,7 +174,15 @@ export function Constructor({
         (want && shown.find((v) => colorOf(v.key) === colorOf(want.variant))?.by[diameter]) ??
         (parts ? shown[0]?.by[diameter] : undefined));
 
-  const total = (cover?.price ?? 0) + (back?.price ?? 0) + chosen.reduce((s, b) => s + b.price * b.qty, 0) + (disc?.price ?? 0);
+  // These quantities are already in the cart. Only the notebook goes into addBundle.
+  const { lines } = useCart();
+  const extras = accessories.flatMap((item) => {
+    const qty = lines.find((line) => !line.bundle && line.productId === item.id)?.qty ?? 0;
+    return qty > 0 && item.available ? [{ ...item, qty }] : [];
+  });
+  const accessoryTotal = extras.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const bookTotal = (cover?.price ?? 0) + (back?.price ?? 0) + chosen.reduce((s, b) => s + b.price * b.qty, 0) + (disc?.price ?? 0);
+  const total = bookTotal + accessoryTotal;
   const ready = !!cover?.available && chosen.every((b) => b.available) && (parts ? blockCount > 0 && !!disc?.available && (backIncluded || !!back?.available) : true);
   const missing = !cover ? "Выберите обложку" : parts && !backIncluded && !back ? "Выберите заднюю обложку" : parts && !blockCount ? "Добавьте хотя бы один блок листов" : !ready ? "Проверьте наличие выбранных деталей" : "";
 
@@ -283,17 +291,51 @@ export function Constructor({
         )}
       </ul>
       <p className="mt-3 text-sm text-muted" data-block-count>{parts ? "Блоков листов" : "Запасных блоков"}: {blockCount}{parts ? ` · всего ${sheets} л.` : ""}</p>
-      <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-        <span>Итого</span>
-        <b className="font-display text-3xl tabular-nums" data-constructor-total>{formatPrice(total)}</b>
-      </div>
+      {extras.length > 0 && <section className="mt-4 border-t border-line pt-3">
+        <h3 className="mb-2 font-medium">Аксессуары в корзине</h3>
+        <ul className="grid gap-2 text-sm">{extras.map(item => (
+          <li key={item.id} className="flex justify-between gap-3">
+            <span>{item.title} × {item.qty}</span>
+            <span className="shrink-0 tabular-nums">{formatPrice(item.price * item.qty)}</span>
+          </li>
+        ))}</ul>
+      </section>}
     </>
   );
 
+  const priceRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = priceRef.current;
+    if (!bar) return;
+    const resize = new ResizeObserver(() => {
+      bar.parentElement?.style.setProperty("--price-height", bar.offsetHeight + "px");
+    });
+    resize.observe(bar);
+    return () => resize.disconnect();
+  }, []);
+
+  const purchase = (
+    <div className="constructor-price">
+      <div aria-live="polite" aria-atomic="true">
+        <div className="constructor-price-line"><span>Итого</span><b data-constructor-total>{formatPrice(total)}</b></div>
+        {extras.length > 0 && <p className="constructor-subtotals">
+          <span>Блокнот {formatPrice(bookTotal)}</span>
+          <span>Аксессуары {formatPrice(accessoryTotal)}</span>
+        </p>}
+        {missing && <p className="text-xs text-warn">{missing}</p>}
+      </div>
+      {added ? <Link href="/cart">К оформлению →</Link> :
+        <button type="button" disabled={!ready} onClick={add}>Добавить блокнот</button>}
+    </div>
+  );
+
   return (
-    <div className="constructor-builder mt-8 grid gap-10 pb-28 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-0">
+    <div className="constructor-builder mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div data-constructor-purchase className="constructor-mobile-price lg:hidden">{purchase}</div>
       {/* Превью: на телефоне сверху, на десктопе — липкая колонка справа. */}
-      <aside className="constructor-preview lg:order-2 lg:self-start">
+      <aside className="constructor-preview lg:order-2">
+        <div ref={priceRef} className="constructor-desktop-price hidden lg:block">{purchase}</div>
+        <div className="constructor-scroll">
         <div className="constructor-stage">
           <div className="flex items-center justify-between gap-2">
             <div className="store-tabs-row" role="group" aria-label="Вид">
@@ -329,7 +371,7 @@ export function Constructor({
           <StoreTabButton icon={<CategoryTabIcon type="Тетради" />} aria-expanded={compositionOpen} aria-controls={compositionId} onClick={() => setCompositionOpen(!compositionOpen)} className="constructor-summary-toggle">Состав комплекта <span aria-hidden>{compositionOpen ? "−" : "+"}</span></StoreTabButton>
           <div id={compositionId} className={`constructor-summary-body ${compositionOpen ? "is-open" : ""}`}>
           {summary}
-          <div className="hidden lg:block"><AddButton ready={ready} added={added} total={total} onAdd={add} /></div>
+
           <button
             type="button"
             className="mt-2 min-h-11 w-full text-sm text-muted underline underline-offset-4"
@@ -338,10 +380,11 @@ export function Constructor({
               setTimeout(() => setCopied(false), 2000);
             }}
           >
-            {copied ? "Ссылка скопирована" : "Скопировать ссылку на сборку"}
+            {copied ? "Ссылка скопирована" : "Скопировать сборку без аксессуаров"}
           </button>
           </div>
-          {missing && <p className="mt-3 text-sm text-accent" role="status">{missing}</p>}
+
+        </div>
         </div>
       </aside>
 
@@ -493,45 +536,12 @@ export function Constructor({
 
         <section className="constructor-extras border-t border-line pt-6" aria-labelledby="constructor-extra">
           <h2 id="constructor-extra" className="flex items-center gap-2 font-display text-2xl"><CategoryTabIcon type="Аксессуары" />Что ещё добавить?</h2>
-          <p className="mt-2 text-sm text-muted">Добавляйте аксессуары в корзину кнопками − и +. Они продаются отдельно от сборки.</p>
+          <p className="mt-2 text-sm text-muted">Кнопки «+» и «−» сразу меняют количество в корзине. Сверху видна общая стоимость блокнота и аксессуаров.</p>
           {accessories.length > 0 && <AccessoryCarousel accessories={accessories} />}
           <StoreTabLink href="/catalog?type=Аксессуары" icon={<CategoryTabIcon type="Аксессуары" />} className="mt-4 store-tab-compact">Открыть раздел аксессуаров</StoreTabLink>
         </section>
       </div>
 
-      {/* Телефон: итог и кнопка всегда под пальцем. */}
-      <div data-constructor-purchase className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="page-shell flex items-center gap-3">
-          {/* Мини-превью: пока листаешь шаги, блокнот всё равно на виду. */}
-          <NotebookPreview look={look} className="w-11 shrink-0" label="Мини-превью блокнота" />
-          <div className="min-w-0 flex-1">
-            <b className="block font-display text-xl tabular-nums">{formatPrice(total)}</b>
-            <span className="block truncate text-xs text-muted">
-              {missing || `${F.label} · блоков: ${blockCount}`}
-            </span>
-          </div>
-          <AddButton ready={ready} added={added} total={total} onAdd={add} compact />
-        </div>
-      </div>
     </div>
-  );
-}
-
-function AddButton({ ready, added, total, onAdd, compact }: { ready: boolean; added: boolean; total: number; onAdd: () => void; compact?: boolean }) {
-  if (added)
-    return (
-      <Link href="/cart" className={`block rounded-full bg-ok text-center font-semibold text-white ${compact ? "shrink-0 px-5 py-3" : "mt-5 w-full px-6 py-4"}`}>
-        В корзине ✓ Оформить →
-      </Link>
-    );
-  return (
-    <button
-      type="button"
-      onClick={onAdd}
-      disabled={!ready}
-      className={`rounded-full bg-ink font-semibold text-white transition active:scale-95 disabled:opacity-40 ${compact ? "shrink-0 px-5 py-3" : "mt-5 w-full px-6 py-4"}`}
-    >
-      {compact ? "В корзину" : `В корзину — ${formatPrice(total)}`}
-    </button>
   );
 }

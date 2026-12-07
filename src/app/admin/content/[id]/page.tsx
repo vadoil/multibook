@@ -13,6 +13,7 @@ import { CHANNELS } from "@/lib/publish";
 import { imagesFor } from "@/lib/editorial-images";
 import { current, modes } from "@/lib/studio";
 import { deleteContent, requestRevision, publishContent, regenerateContent, saveContent, setContentStatus } from "../actions";
+import { mediaFor } from "@/lib/studio-media";
 import "../content.css";
 
 export const metadata: Metadata = { title: "Материал" };
@@ -58,6 +59,14 @@ export default async function ContentEditor({
   const sp = await searchParams;
   const d = item.data;
   const studio = d.studio;
+  const media = mediaFor(item);
+  const related = studio?.series
+    ? db
+        .select()
+        .from(schema.contentItems)
+        .all()
+        .filter((x) => x.id !== id && x.data.studio?.series === studio.series)
+    : [];
   const reel = item.kind === "reel";
   const rows = reel ? d.scenes : d.slides;
   const final = composeFinal(item, p);
@@ -115,7 +124,25 @@ export default async function ContentEditor({
       )}
 
       {studio && (
-        <section className="mb-task">
+        <section className="mb-task" id="brief">
+          <nav className="mb-nav" aria-label="В карточке">
+            <a href="#preview">Посмотреть</a>
+            <a href="#text">Текст и план</a>
+            <a href="#frames">{reel ? "Сценарий" : "Макет"}</a>
+            <a href="#release">Выпуск и правки</a>
+            {studio.history && <a href="#history">История</a>}
+          </nav>
+          {related.length > 0 && (
+            <p>
+              В этой серии{" "}
+              {related.map((x) => (
+                <Link key={x.id} href={"/admin/content/" + x.id}>
+                  {" "}
+                  · №{x.id} {KIND_LABELS[x.kind]}
+                </Link>
+              ))}
+            </p>
+          )}
           <h2>{studio.pending ? "Задание №" + id + " ждёт агента" : "Редакторская карточка №" + id}</h2>
           <p>{studio.brief}</p>
           {item.angle === "business" && <p>Фото из портфолио типографии. Ссылка ведёт к расчёту тиража.</p>}
@@ -134,7 +161,7 @@ export default async function ContentEditor({
             </>
           )}
           {!current(item, p) && <p role="alert">Карточка товара изменилась. Верните задание агенту для сверки.</p>}
-          {studio.mode === "story" && (
+          {studio.mode === "story" && !media && (
             <p>Фото ниже помогают проверить темп и плашки. Для финального ролика снимите действия из плана съёмки.</p>
           )}
           {studio.openings && (
@@ -148,7 +175,7 @@ export default async function ContentEditor({
             </details>
           )}
           {studio.history && (
-            <details>
+            <details id="history">
               <summary>История решений</summary>
               {studio.history.map((t, i) => (
                 <p key={i}>{t}</p>
@@ -159,17 +186,68 @@ export default async function ContentEditor({
         </section>
       )}
       <div className="cf-workbench">
-        <aside className="cf-preview">
-          <ContentPreview
-            id={item.id}
-            kind={item.kind}
-            count={frameCount(item)}
-            v={v}
-            scenes={d.scenes.map((s) => ({ seconds: s.seconds }))}
-          />
+        <aside className="cf-preview" id="preview">
+          {studio?.media && !media && <p role="alert">Макет изменился. Загрузите свежие файлы перед утверждением.</p>}
+          {media?.video ? (
+            <>
+              <video
+                className="mb-player"
+                controls
+                playsInline
+                preload="metadata"
+                poster={`/admin/content/${id}/frame/0?v=${v}`}
+                src={`/admin/content/${id}/media?v=${v}`}
+              />
+              <a className="cf-ghost" href={`/admin/content/${id}/media?dl=1`}>
+                Скачать MP4
+              </a>{" "}
+              <a href={`/admin/content/${id}/frame/0?dl=1`}>Обложка PNG</a>
+            </>
+          ) : (
+            <ContentPreview
+              id={item.id}
+              kind={item.kind}
+              count={frameCount(item)}
+              v={v}
+              scenes={d.scenes.map((s) => ({ seconds: s.seconds }))}
+            />
+          )}
+          {studio && !approved && !studio.pending && (
+            <details className="mb-upload">
+              <summary>Загрузить готовый {reel ? "ролик" : "макет"}</summary>
+              <form action={`/admin/content/${id}/media`} method="post" encType="multipart/form-data">
+                <p>Сначала сохраните правки в карточке. После загрузки материал вернётся на проверку.</p>
+                <input type="hidden" name="version" value={v} />
+                <label>
+                  {reel ? "Обложка PNG 1080 × 1920" : "PNG 1080 × 1350 по порядку, файлов " + rows.length}
+                  <input required type="file" name="frames" multiple={!reel && rows.length > 1} accept="image/png" />
+                </label>
+                {reel && (
+                  <label>
+                    Ролик MP4 до 40 МБ
+                    <input required type="file" name="video" accept="video/mp4" />
+                  </label>
+                )}
+                <button className="cf-primary">Загрузить на проверку</button>
+              </form>
+            </details>
+          )}
         </aside>
 
-        <form action={saveContent.bind(null, item.id)} className="cf-form">
+        <form action={saveContent.bind(null, item.id)} className="cf-form" id="text">
+          {studio && (
+            <div className="cf-two">
+              <label>
+                Площадка
+                <input name="channel" maxLength={64} defaultValue={studio.channel} placeholder="Например, ВКонтакте" />
+              </label>
+              <label>
+                Дата в плане
+                <input name="planned" type="date" defaultValue={studio.planned} />
+              </label>
+              <small>Публикуем вручную. Сохранение правок снимает утверждение.</small>
+            </div>
+          )}
           <button className="cf-sr" tabIndex={-1} aria-hidden="true">
             Сохранить
           </button>
@@ -253,7 +331,17 @@ export default async function ContentEditor({
             </fieldset>
           )}
 
-          <h2>{reel ? "Кадры" : "Слайды"}</h2>
+          <h2 id="frames">{reel ? "Кадры" : "Слайды"}</h2>
+          {d.cover === "full" && (
+            <p className="cf-hint">
+              На обложке оставьте одну фразу. Логотип и рубрика уже в макете. Подробности перенесите в подпись или следующий кадр.
+            </p>
+          )}
+          {media && (
+            <p className="cf-hint">
+              Сейчас показаны загруженные файлы. Если поменяете кадры или оформление, потребуется загрузить новую версию.
+            </p>
+          )}
           <ol className="cf-rows">
             {rows.map((r, i) => (
               <li key={i}>
@@ -280,7 +368,7 @@ export default async function ContentEditor({
                         <input name={`slide_title_${i}`} defaultValue={d.slides[i].title} maxLength={60} />
                       </label>
                       <label>
-                        <span>Текст</span>
+                        <span>{i === 0 && d.cover === "full" ? "Заметка к обложке (на фото не появится)" : "Текст"}</span>
                         <textarea name={`slide_text_${i}`} rows={2} defaultValue={d.slides[i].text} />
                       </label>
                     </>
@@ -326,7 +414,7 @@ export default async function ContentEditor({
           </div>
         </form>
 
-        <aside className="cf-out">
+        <aside className="cf-out" id="release">
           <section>
             <h2>{approved ? "Материал для выпуска" : "Предпросмотр"}</h2>
             <p className="cf-hint">Перед выпуском проверьте текст и адрес ссылки.</p>
@@ -339,7 +427,7 @@ export default async function ContentEditor({
             ) : (
               <p>Архив откроется после проверки и утверждения актуальной версии.</p>
             )}
-            {reel && (
+            {reel && !media && studio?.mode !== "story" && (
               <p className="cf-hint">Видео скачивается кнопкой под превью: браузер записывает ролик за время его длительности.</p>
             )}
           </section>
