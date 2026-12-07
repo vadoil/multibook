@@ -79,7 +79,11 @@ export default async function ContentEditor({
             <span className="cf-state" data-status={item.status}>
               {STATUS_LABELS[item.status]}
             </span>
-            {p && <Link href={`/admin/products/${p.id}`}>{p.shortTitle}</Link>}
+            {item.angle === "business" ? (
+              <Link href="/corporate#portfolio">Портфолио типографии</Link>
+            ) : (
+              p && <Link href={`/admin/products/${p.id}`}>{p.shortTitle}</Link>
+            )}
             <span>
               Текст: {item.source ?? "вручную"} · {fmtDate(item.updatedAt)}
             </span>

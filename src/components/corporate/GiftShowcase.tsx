@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import photos from "./photos.json";
 import "./gifts.css";
@@ -37,7 +37,7 @@ export function GiftShowcase() {
             <Link className="gift-action" href="/corporate#brief">
               Запросить расчёт тиража <span aria-hidden>↗</span>
             </Link>
-            <Link href="/corporate">
+            <Link href="#portfolio">
               Все работы <span aria-hidden>→</span>
             </Link>
           </div>
@@ -101,14 +101,10 @@ export function GiftShowcase() {
   );
 }
 
-export function GiftBrief({ email }: { email: string }) {
+export function GiftBrief({ email, initial }: { email: string; initial?:string }) {
   const [text, setText] = useState("");
   const [copied, copy] = useState(false);
-  const [occasion, choose] = useState("Партнёрам");
-  useEffect(() => {
-    const q = new URLSearchParams(location.search).get("occasion");
-    if (q && occasions.some((o) => o[1] === q)) choose(q);
-  }, []);
+  const [occasion, choose] = useState(initial && occasions.some(o=>o[1]===initial)?initial:"Партнёрам");
   return (
     <section id="brief" className="gift-brief">
       <div>

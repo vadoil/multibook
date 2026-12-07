@@ -159,3 +159,6 @@
 .mb-task summary{cursor:pointer;font-weight:600}
 .cf .cf-steps input{min-height:44px;max-width:100%}
 @media(max-width:540px){.cf .cf-kinds{grid-template-columns:1fr}.cf .cf-steps form{max-width:100%}}
+.studio-new,#production{scroll-margin-top:120px}
+.studio-new summary{cursor:pointer;padding:14px 20px;background:var(--color-card);border:1px solid var(--color-line);border-radius:10px;color:var(--color-press);font-weight:600}
+.studio-new[open] summary{margin-bottom:12px}

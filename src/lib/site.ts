@@ -12,6 +12,7 @@ export const SITE = {
   emailCorporate: "ask@381artwork.ru",
   address: "Московская область, Красногорский район, д. Глухово, ул. Рублёвское Предместье, 7к1, офис 1",
   hours: "Пн–пт, 11:00–20:00",
+  ozonNotebooks: "https://www.ozon.ru/category/bloknoty-18026/multibook-100511115/",
   ozon: "https://www.ozon.ru/brand/multibook-100511115/",
   seller: {
     name: "Индивидуальный предприниматель Маркова Александра Евгеньевна",

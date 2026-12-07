@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -69,10 +70,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
 
-          {(p.ozonUrl || p.wbUrl) && (
+          {(p.ozonUrl || p.wbUrl || p.type==="Блокноты" || p.type==="Тетради") && (
             <div className="product-markets">
               <span>Удобнее на маркетплейсе?</span>
               {p.ozonUrl && <a href={p.ozonUrl} target="_blank" rel="noopener nofollow">Купить на Ozon</a>}
+              {!p.ozonUrl && (p.type==="Блокноты" || p.type==="Тетради") && <a href={SITE.ozonNotebooks} target="_blank" rel="noopener nofollow">Коллекция Multibook на Ozon</a>}
               {p.wbUrl && <a href={p.wbUrl} target="_blank" rel="noopener nofollow">Купить на Wildberries</a>}
             </div>
           )}

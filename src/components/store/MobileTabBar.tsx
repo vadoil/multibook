@@ -30,8 +30,9 @@ export function MobileTabBar() {
   return (
     <nav className="mobile-tabbar" aria-label="Быстрый доступ">
       <Link href="/catalog" aria-current={shop ? pathname === "/catalog" ? "page" : "location" : undefined}>
-        <StoreNavIcon kind="shop" /><span>Магазин</span>
+        <StoreNavIcon kind="shop" /><span>Витрина</span>
       </Link>
+      <Link href="/corporate" aria-label="Бизнес-подарки" aria-current={pathname==="/corporate"?"page":undefined}><StoreNavIcon kind="gift"/><span>Подарки</span></Link>
       <Link
         href={constructorHref}
         aria-current={constructor ? "page" : undefined}

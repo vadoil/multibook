@@ -74,3 +74,6 @@ body:has(.corporate-lightbox[open]) { overflow: hidden; }
  .corporate-lightbox-heading h2 { font-size: 14px; }
  .corporate-lightbox-photo img { max-height: calc(100svh - 180px); }
 }
+.corporate-page .gift-home{width:100%}
+.corporate-page #portfolio{margin-block:40px}
+.corporate-page #portfolio h2{margin-bottom:24px}

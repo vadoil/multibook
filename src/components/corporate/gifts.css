@@ -13,7 +13,7 @@ body:has(.gift-home) .store-navigation a {
 body:has(.gift-home) .store-navigation a:hover {
   border-color: currentColor;
 }
-body:has(.gift-home) .store-navigation a:first-child {
+body:has(.gift-home) .store-navigation a[aria-current] {
   background: var(--color-press);
   color: white;
 }

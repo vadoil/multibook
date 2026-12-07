@@ -61,7 +61,7 @@ export default async function ContentBoard({
         <div>
           <small>АРТВОРК #381　 /　 РЕДАКЦИЯ</small>
           <h1>Контент-завод</h1>
-          <p>Покажите, как рождается подарок. Выберите блокнот, задайте сюжет и передайте номер материала в Codex.</p>
+          <p>Выберите тему для витрины или бизнес-подарков. Передайте номер в Codex, а готовый материал проверьте здесь.</p>
         </div>
         <div className="desk-links">
           <a href="?view=review#production">На проверке · {items.filter((x) => x.item.status === "review").length}</a>
@@ -77,61 +77,64 @@ export default async function ContentBoard({
         </p>
       )}
 
-      <form id="new" action={createContent} className="cf-create">
-        <section>
-          <h2>Товар</h2>
-          <p className="cf-hint">
-            Выберите основу. Для бизнес-подарков берём фото выполненных заказов и ведём к расчёту тиража. Для розницы используем
-            фото и ссылку товара.
-          </p>
-          <ProductPicker products={products} initial={Number(sp.product) || undefined} />
-        </section>
-        <section>
-          <h2>Формат</h2>
-          <div className="cf-kinds">
-            {KINDS.map((k, i) => (
-              <label key={k.v}>
-                <input
-                  type="radio"
-                  name="kind"
-                  value={k.v}
-                  defaultChecked={sp.kind === "article" ? k.v === "article" : i === 0}
-                />
-                <b>{modes[k.v]}</b>
-                <small>{k.hint}</small>
-              </label>
-            ))}
-          </div>
-        </section>
-        <section>
-          <h2>Кто готовит материал</h2>
-          <select name="engine" aria-label="Исполнитель">
-            <option value="agent">Редакция · Codex или Claude</option>
-            <option value="router">Быстрый режим · {aiReady() ? "NordRouter" : "шаблон"}</option>
-          </select>
-          <p className="cf-hint">
-            Быстрый режим доступен для поста, карусели и конструктора. При подключённой модели расходуется её лимит. Остальные
-            форматы попадут в очередь редакции.
-          </p>
-          <h2>О чём расскажем</h2>
-          <select defaultValue="business" name="angle" aria-label="Тема">
-            {ANGLES.map((a) => (
-              <option key={a.v} value={a.v}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-          <h2>Замысел и источники</h2>
-          <textarea
-            name="note"
-            rows={4}
-            placeholder="Необязательно. Например, что останется в блокноте после конференции? Для разбора приложите цитату, ссылку и основание для использования."
-          />
-          <SubmitButton className="cf-primary" pending="Готовим карточку…">
-            Создать материал
-          </SubmitButton>
-        </section>
-      </form>
+      <details id="new" className="studio-new" open={!items.length || Boolean(sp.product || sp.kind || sp.error)}>
+        <summary>Создать новый материал</summary>
+        <form action={createContent} className="cf-create">
+          <section>
+            <h2>Товар</h2>
+            <p className="cf-hint">
+              Выберите основу. Для бизнес-подарков берём фото выполненных заказов и ведём к расчёту тиража. Для розницы используем
+              фото и ссылку товара.
+            </p>
+            <ProductPicker products={products} initial={Number(sp.product) || undefined} />
+          </section>
+          <section>
+            <h2>Формат</h2>
+            <div className="cf-kinds">
+              {KINDS.map((k, i) => (
+                <label key={k.v}>
+                  <input
+                    type="radio"
+                    name="kind"
+                    value={k.v}
+                    defaultChecked={sp.kind === "article" ? k.v === "article" : i === 0}
+                  />
+                  <b>{modes[k.v]}</b>
+                  <small>{k.hint}</small>
+                </label>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2>Кто готовит материал</h2>
+            <select name="engine" aria-label="Исполнитель">
+              <option value="agent">Редакция · Codex или Claude</option>
+              <option value="router">Быстрый режим · {aiReady() ? "NordRouter" : "шаблон"}</option>
+            </select>
+            <p className="cf-hint">
+              Быстрый режим доступен для поста, карусели и конструктора. При подключённой модели расходуется её лимит. Остальные
+              форматы попадут в очередь редакции.
+            </p>
+            <h2>О чём расскажем</h2>
+            <select defaultValue="how" name="angle" aria-label="Тема">
+              {ANGLES.map((a) => (
+                <option key={a.v} value={a.v}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+            <h2>Замысел и источники</h2>
+            <textarea
+              name="note"
+              rows={4}
+              placeholder="Необязательно. Например, что останется в блокноте после конференции? Для разбора приложите цитату, ссылку и основание для использования."
+            />
+            <SubmitButton className="cf-primary" pending="Готовим карточку…">
+              Создать материал
+            </SubmitButton>
+          </section>
+        </form>
+      </details>
 
       <div id="production">
         {sp.view && (
@@ -167,7 +170,7 @@ export default async function ContentBoard({
                   </span>
                   <b>{item.title}</b>
                   <small>
-                    {product ?? "товар удалён"} · {fmtDate(item.updatedAt)}
+                    {item.angle === "business" ? "Портфолио типографии" : (product ?? "товар удалён")} · {fmtDate(item.updatedAt)}
                   </small>
                 </Link>
               ))}

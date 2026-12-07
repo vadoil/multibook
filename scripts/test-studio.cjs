@@ -31,7 +31,7 @@ try {
       ")",
   ).run(...Object.values(p));
   for (const mode of ["story", "article", "review", "post", "carousel", "quick"]) {
-    const q = { mode, productId: p.id, brief: "Тираж" },
+    const q = { mode, productId: p.id, angle: "business", brief: "Тираж" },
       { id } = cli("create", q);
     if (mode === "article") assert.deepEqual(cli("create", q), { id, created: false });
     const task = cli("get " + id);

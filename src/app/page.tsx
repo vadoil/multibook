@@ -1,4 +1,4 @@
-import { GiftShowcase } from "@/components/corporate/GiftShowcase";
+import { RetailHero } from "@/components/store/RetailHero";
 import "./design-preview/concepts.css";
 import "./design-preview/identity.css";
 import "./design-preview/storefront.css";
@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { listProducts } from "@/lib/catalog";
 import { organizationJsonLd } from "@/lib/seo";
 
-export const metadata = {title:"Корпоративные блокноты с логотипом на заказ",description:"Печатаем блокноты на дисках для партнёров, сотрудников и конференций. Посмотрите примеры работ и запросите расчёт тиража."};
+export const metadata = {title:"Ежедневники и блокноты на дисках Multibook",description:"Выберите ежедневник на сайте или на Ozon. Соберите блокнот со сменными страницами для себя или закажите бизнес-подарки с логотипом."};
 export const dynamic = "force-dynamic";
 
 export default function Home() {
@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
-      <GiftShowcase />
+      <RetailHero book={all.find(p=>p.tildaUid==="937894370012")} />
       <DesignConcept concept="journal" products={featured} embedded hero={<></>} shop={<HomeStorefront products={all} />} categories={null} />
     </>
   );

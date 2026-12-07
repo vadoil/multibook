@@ -13,7 +13,7 @@ function run() {
       .all();
   if (op === "create") {
     const x = JSON.parse(readFileSync(0, "utf8"));
-    const angle = x.angle ?? "business";
+    const angle = x.angle ?? "how";
     if (!["business", "gift", "how", "kit", "planning", "review"].includes(angle)) throw Error("Укажите тему");
     return enqueue(Number(x.productId), x.mode, x.brief, angle, "Редакция");
   }

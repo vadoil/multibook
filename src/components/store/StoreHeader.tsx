@@ -9,8 +9,8 @@ import { StoreNavIcon, type StoreNavKind } from "./StoreNavIcon";
 import { DesignVariantNav } from "../design/DesignVariantNav";
 
 const navigation = [
+  { href: "/catalog", label: "Витрина", icon: "shop" },
   { href: "/corporate", label: "Бизнес-подарки", icon: "gift" },
-  { href: "/catalog", label: "Магазин", icon: "shop" },
   { href: "/constructor", label: "Конструктор", icon: "constructor" },
   { href: "/video", label: "Как устроен блокнот", icon: "binding" },
 ];
@@ -39,7 +39,7 @@ export function StoreHeader({ previewEnabled = false }: { previewEnabled?: boole
     };
   }, [open]);
   const current = (href: string) =>
-    pathname === href ||
+    pathname === href || (pathname === "/" && href === "/catalog") ||
     (href === "/catalog" && pathname.startsWith("/product/"));
   return (
     <header className="store-header">

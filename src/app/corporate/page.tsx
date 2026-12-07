@@ -1,4 +1,4 @@
-import { GiftBrief } from "@/components/corporate/GiftShowcase";
+import { GiftBrief, GiftShowcase } from "@/components/corporate/GiftShowcase";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CorporateGallery } from "@/components/corporate/CorporateGallery";
@@ -19,19 +19,16 @@ function MailIcon() {
   return <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2" /><path d="m5 9 11 8L27 9" /></svg>;
 }
 
-export default function CorporatePage() {
+export default async function CorporatePage({searchParams}:{searchParams:Promise<{occasion?:string}>}) {
+  const {occasion}=await searchParams;
   const portfolio = photos.filter(photo => photo.group === "portfolio").sort((a, b) => Number(b.id === 1) - Number(a.id === 1));
   const details = photos.filter(photo => photo.group === "details");
   return (
     <div className="corporate-page">
       <nav className="corporate-breadcrumb" aria-label="Навигация"><Link href="/">Главная</Link><span aria-hidden="true">/</span><span>Блокноты на заказ</span></nav>
-      <section className="corporate-hero" aria-labelledby="corporate-title">
-        <div className="corporate-hero-title"><p className="corporate-maker"><ServiceIcon kind="corporate" />Печатаем и собираем сами</p><h1 id="corporate-title" className="font-display">Блокноты<br />с вашим брендом.</h1></div>
-        <div className="corporate-hero-gallery"><CorporateGallery photos={portfolio} label="Портфолио корпоративных блокнотов" /></div>
-        <div className="corporate-hero-copy"><p>Сувенир для клиентов или фирменный блокнот для команды. Дисковый переплёт позволяет собрать блокнот под задачу: свои обложки, страницы и диски.</p><div className="corporate-actions"><a className="store-tab corporate-primary" href="#brief"><MailIcon />Запросить расчёт</a><StoreTabLink href="#details" icon={<CategoryTabIcon type="Обложки" />}>Варианты оформления</StoreTabLink></div></div>
-      </section>
-
-      <GiftBrief email={SITE.emailCorporate} />
+      <GiftShowcase />
+      <section id="portfolio" className="corporate-details"><h2>Работы типографии</h2><CorporateGallery photos={portfolio} label="Портфолио корпоративных блокнотов" variant="details" /></section>
+      <GiftBrief key={occasion} initial={occasion} email={SITE.emailCorporate} />
       <section className="corporate-custom" aria-labelledby="corporate-custom-title">
         <div className="corporate-section-heading"><ServiceIcon kind="corporate" /><h2 id="corporate-custom-title" className="font-display">Что можно сделать</h2></div>
         <ul className="corporate-options">

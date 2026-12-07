@@ -104,7 +104,7 @@ async function feedFrame(item: ContentItem, p: Product | null, n: number) {
     return (
       <div style={{ width: w, height: h, display: "flex", position: "relative", background: C.ink, color: C.card }}>
         {img && <img src={img} width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }} />}
-        <div style={{ position: "absolute", left: 0, bottom: 0, width: w, height: 760, display: "flex", backgroundImage: "linear-gradient(0deg, rgba(40,22,20,0.9) 12%, rgba(40,22,20,0))" }} />
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: w, height: 760, display: "flex", backgroundImage: "linear-gradient(0deg, rgba(10,39,39,0.98) 12%, rgba(10,39,39,0.78) 52%, rgba(10,39,39,0))" }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width: "100%", height: "100%", padding: 72 }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontFamily: "Serif", fontSize: fit(s.title, 118, 88), lineHeight: 0.98, letterSpacing: -4 }}>{s.title}</div>
