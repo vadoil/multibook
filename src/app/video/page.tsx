@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function VideoPage() {
   return (
-    <div className="guide-page">
+    <div className="guide-page page-shell">
       <nav className="guide-breadcrumb" aria-label="Навигация"><Link href="/">Главная</Link><span aria-hidden="true">/</span><span>Как устроен блокнот</span></nav>
       <section id="guide-video" className="guide-hero" aria-labelledby="guide-title">
         <div className="guide-intro">

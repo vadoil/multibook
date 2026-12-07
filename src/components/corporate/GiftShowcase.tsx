@@ -2,7 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import photos from "./photos.json";
-import "./gifts.css";
+import { CollectionFrame } from "../store/CollectionFrame";
+import { BindingFeature } from "../guide/BindingFeature";
 
 const projects = [
   [1, "Обложка с виниловой пластинкой"],
@@ -24,41 +25,28 @@ export function GiftShowcase() {
     <div className="gift-home">
       <section className="gift-stage" aria-label="Корпоративные подарки">
         <div className="gift-copy">
-          <p className="gift-label">Бизнес-подарки　 /　 Артворк #381</p>
+          <p className="gift-label">Бизнес-подарки · Артворк №381</p>
           <h1>
             Блокноты
-            <br />с вашим <em>логотипом</em>
+            <br />
+            <span>с логотипом</span>
           </h1>
           <p>
-            Подарок для команды и партнёров. Напечатаем вашу обложку и страницы. Когда бумага закончится, достаточно заменить
-            листы.
+            Напечатаем обложку в цветах компании. Внутрь добавим обращение к партнёру, план проекта для команды или программу
+            конференции.
           </p>
           <div className="gift-links">
             <Link className="gift-action" href="/corporate#brief">
-              Запросить расчёт тиража <span aria-hidden>↗</span>
+              Рассчитать тираж <span aria-hidden>↗</span>
             </Link>
             <Link href="#portfolio">
               Все работы <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
-        <div className="gift-photo">
+        <CollectionFrame index={i} count={projects.length} change={set} caption={caption}>
           <img src={photo.src} alt={caption} fetchPriority="high" width={photo.width} height={photo.height} />
-          <div className="gift-controls">
-            <div aria-live="polite">
-              <small>
-                Проект 0{i + 1} / 0{projects.length}
-              </small>
-              <strong>{caption}</strong>
-            </div>
-            <button type="button" aria-label="Предыдущая работа" onClick={() => set((i + projects.length - 1) % projects.length)}>
-              ←
-            </button>
-            <button type="button" aria-label="Следующая работа" onClick={() => set((i + 1) % projects.length)}>
-              →
-            </button>
-          </div>
-        </div>
+        </CollectionFrame>
       </section>
       <section className="gift-ideas" aria-labelledby="gift-heading">
         <div className="gift-row">
@@ -77,34 +65,15 @@ export function GiftShowcase() {
           ))}
         </div>
       </section>
-      <section className="gift-demo">
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          aria-label="Как снять и вернуть лист на диски"
-          src="/media/disc-binding-original.mp4"
-        />
-        <div>
-          <p className="gift-label">Как это устроено</p>
-          <h2>Конференция прошла. Что останется?</h2>
-          <p>
-            Снимите с дисков программу выступлений. Оставьте записи со встреч, добавьте чистые страницы. На обложке по-прежнему
-            ваш логотип.
-          </p>
-          <Link className="gift-action" href="/corporate?occasion=На%20конференцию#brief">
-            Обсудить свой тираж ↗
-          </Link>
-        </div>
-      </section>
+      <BindingFeature corporate />
     </div>
   );
 }
 
-export function GiftBrief({ email, initial }: { email: string; initial?:string }) {
+export function GiftBrief({ email, initial }: { email: string; initial?: string }) {
   const [text, setText] = useState("");
   const [copied, copy] = useState(false);
-  const [occasion, choose] = useState(initial && occasions.some(o=>o[1]===initial)?initial:"Партнёрам");
+  const [occasion, choose] = useState(initial && occasions.some((o) => o[1] === initial) ? initial : "Партнёрам");
   return (
     <section id="brief" className="gift-brief">
       <div>

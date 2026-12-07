@@ -10,6 +10,8 @@ import "./mobile-app.css";
 import "./store-tabs.css";
 import "./constructor.css";
 import "./design-variants.css";
+import "@/components/corporate/gifts.css";
+import "./edition.css";
 
 const golos = Golos_Text({
   subsets: ["latin", "cyrillic"],

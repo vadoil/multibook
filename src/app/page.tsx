@@ -1,28 +1,103 @@
+import Link from "next/link";
 import { RetailHero } from "@/components/store/RetailHero";
-import "./design-preview/concepts.css";
-import "./design-preview/identity.css";
-import "./design-preview/storefront.css";
-import { DesignConcept } from "@/components/design/DesignConcept";
+import { BindingFeature } from "@/components/guide/BindingFeature";
 import { HomeStorefront } from "@/components/store/HomeStorefront";
 import { JsonLd } from "@/components/JsonLd";
 import { listProducts } from "@/lib/catalog";
+import { formatPrice } from "@/lib/money";
+import { SITE } from "@/lib/site";
 import { organizationJsonLd } from "@/lib/seo";
 
-export const metadata = {title:"Ежедневники и блокноты на дисках Multibook",description:"Выберите ежедневник на сайте или на Ozon. Соберите блокнот со сменными страницами для себя или закажите бизнес-подарки с логотипом."};
+export const metadata = {
+  title: "Ежедневники и блокноты на дисках Multibook",
+  description:
+    "Выберите ежедневник на сайте или на Ozon. Соберите блокнот со сменными страницами для себя или закажите бизнес-подарки с логотипом.",
+};
 export const dynamic = "force-dynamic";
+
+const collection = [
+  [
+    "937894370012",
+    "city-meeting",
+    "Важная птица",
+    "Ежедневники",
+    "для больших дел",
+    "Записали идею на встрече? Снимите лист с дисков и перенесите его к плану проекта. Переписывать заметки не придётся.",
+  ],
+  [
+    "556041946942",
+    "premium-executive",
+    "Золотое время",
+    "Неделя",
+    "на развороте",
+    "Добавьте к расписанию чистый лист. Слева останутся встречи, справа можно записать, о чём договорились.",
+  ],
+  [
+    "760853733322",
+    "premium-coaching",
+    "Ботаника",
+    "Место для",
+    "новых идей",
+    "Начните с одной страницы. Если из заметки вырастет целый проект, добавьте ещё несколько листов прямо за ней.",
+  ],
+  [
+    "763698818122",
+    "premium-city-night",
+    "Красные кони",
+    "Завтра",
+    "с чистого листа",
+    "Вечером уберите заполненные страницы в архив. На утро оставьте под рукой только то, к чему хотите вернуться.",
+  ],
+  [
+    "725111859732",
+    "premium-academy",
+    "Весна",
+    "Блокнот",
+    "в подарок",
+    "Напишите пару слов на первой странице. Когда бумага закончится, этот лист можно оставить под обложкой.",
+  ],
+] as const;
 
 export default function Home() {
   const all = listProducts();
-  const notebooks = all.filter((p) => p.type === "Блокноты" && p.images.length > 0);
-  // «Готовая коллекция»: товары с галочкой «на главной» в админке; если их нет — первые блокноты по сортировке.
-  const marked = all.filter((p) => p.featured && p.images.length > 0).slice(0, 4);
-  const featured = marked.length ? marked : notebooks.slice(0, 4);
-
+  const slides = collection.flatMap(([uid, scene, name, title, accent, copy]) => {
+    const book = all.find((p) => p.tildaUid === uid);
+    return book
+      ? [
+          {
+            scene,
+            name,
+            title,
+            accent,
+            copy,
+            href: "/product/" + book.slug,
+            price: book.price > 0 ? formatPrice(book.price) : "",
+          },
+        ]
+      : [];
+  });
   return (
     <>
       <JsonLd data={organizationJsonLd()} />
-      <RetailHero book={all.find(p=>p.tildaUid==="937894370012")} />
-      <DesignConcept concept="journal" products={featured} embedded hero={<></>} shop={<HomeStorefront products={all} />} categories={null} />
+      <div className="page-shell edition retail-home">
+        {slides.length > 0 && <RetailHero slides={slides} ozon={SITE.ozonNotebooks} />}
+        <HomeStorefront products={all} />
+        <BindingFeature />
+        <section className="edition-build">
+          <img loading="lazy" src="/hero/lifestyle-writing-1600.webp" alt="Открытый блокнот Multibook на рабочем столе" />
+          <div>
+            <p className="gift-label">Конструктор Multibook</p>
+            <h2>Соберите свой блокнот</h2>
+            <p>
+              Выберите обложку, цвет дисков и страницы. В одном блокноте можно совместить планер, листы в клетку и чистую бумагу
+              для эскизов.
+            </p>
+            <Link className="gift-action" href="/constructor">
+              Открыть конструктор <span aria-hidden>→</span>
+            </Link>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

@@ -24,8 +24,7 @@ export default async function CorporatePage({searchParams}:{searchParams:Promise
   const portfolio = photos.filter(photo => photo.group === "portfolio").sort((a, b) => Number(b.id === 1) - Number(a.id === 1));
   const details = photos.filter(photo => photo.group === "details");
   return (
-    <div className="corporate-page">
-      <nav className="corporate-breadcrumb" aria-label="Навигация"><Link href="/">Главная</Link><span aria-hidden="true">/</span><span>Блокноты на заказ</span></nav>
+    <div className="corporate-page page-shell edition">
       <GiftShowcase />
       <section id="portfolio" className="corporate-details"><h2>Работы типографии</h2><CorporateGallery photos={portfolio} label="Портфолио корпоративных блокнотов" variant="details" /></section>
       <GiftBrief key={occasion} initial={occasion} email={SITE.emailCorporate} />

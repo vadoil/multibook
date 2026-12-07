@@ -7,7 +7,7 @@ export function ProductVisual({ product, size = "card", index = 0 }: { product: 
   const images = productPhotos(product);
   const img = images[index] ?? images[0];
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] bg-[#efe9df]">
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] bg-paper">
       {img ? (
         <Image
           src={img}

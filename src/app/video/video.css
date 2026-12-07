@@ -1,4 +1,4 @@
-.guide-page { width: min(100%, 1280px); margin: 0 auto; padding: 30px 24px 64px; color: var(--color-ink); }
+.guide-page { padding-block: 30px 64px; color: var(--color-ink); }
 .guide-page > section { scroll-margin-top: 120px; }
 .guide-breadcrumb { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--color-muted); }
 .guide-breadcrumb a { min-height: 44px; display: inline-flex; align-items: center; }
@@ -44,7 +44,7 @@
 .guide-original { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
 .guide-page a:focus-visible, .guide-page button:focus-visible, .guide-page summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 @media (max-width:760px) {
- .guide-page { padding: 12px 16px 40px; }
+ .guide-page { padding-block: 12px 40px; }
  .guide-page > section { scroll-margin-top: 85px; }
  .guide-hero { grid-template-columns: minmax(0,1fr); gap: 24px; padding: 18px 0; }
  .guide-intro h1 { font-size: clamp(33px, 9.5vw, 40px); }

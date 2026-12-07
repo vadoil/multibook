@@ -1,15 +1,6 @@
-.corporate-page { width: min(100%,1280px); margin: 0 auto; padding: 28px 24px 56px; color: var(--color-ink); }
+.corporate-page { color: var(--color-ink); }
 .corporate-page > section { scroll-margin-top: 120px; }
-.corporate-breadcrumb { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--color-muted); font-size: 13px; }
-.corporate-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
-.corporate-hero { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); grid-template-rows: auto 1fr; grid-template-areas: "title gallery" "copy gallery"; align-items: start; gap: 22px 48px; margin: 24px 0 56px; }
-.corporate-hero-title { grid-area: title; padding-top: 20px; }
-.corporate-maker { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-muted); margin: 0 0 20px; }
-.corporate-maker svg { width: 26px; height: 28px; flex: none; }
-.corporate-hero h1 { font-size: clamp(42px,4.8vw,65px); line-height: 1.04; font-weight: 500; letter-spacing: -.035em; margin: 0; }
-.corporate-hero-gallery { grid-area: gallery; min-width: 0; }
-.corporate-hero-copy { grid-area: copy; }
-.corporate-hero-copy > p, .corporate-contact p { max-width: 47ch; font-size: 15px; color: var(--color-muted); line-height: 1.7; margin: 0 0 22px; }
+.corporate-contact p { max-width: 47ch; font-size: 15px; color: var(--color-muted); line-height: 1.7; margin: 0 0 22px; }
 .corporate-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .corporate-actions .store-tab { white-space: normal; max-width: 100%; }
 .corporate-actions .corporate-primary { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-card); }
@@ -25,7 +16,7 @@
 .corporate-gallery-rail > li > p { margin: 0; padding: 10px 0; font-size: 13px; line-height: 1.5; color: var(--color-muted); }
 .corporate-section-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
 .corporate-section-heading > svg { width: 34px; height: 36px; flex: none; }
-.corporate-page h2 { margin: 0; font-size: clamp(29px,3vw,42px); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; }
+.corporate-page h2 { margin: 0; }
 .corporate-section-heading p { margin: 12px 0 0; color: var(--color-muted); font-size: 14px; line-height: 1.6; }
 .corporate-custom, .corporate-details, .corporate-contact { border-top: 1px solid var(--color-line); padding-top: 36px; margin-top: 44px; }
 .corporate-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
@@ -54,14 +45,9 @@ body:has(.corporate-lightbox[open]) { overflow: hidden; }
 .corporate-page a:focus-visible, .corporate-page button:focus-visible, .corporate-gallery-rail:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .corporate-photo:focus-visible { outline-offset: -4px !important; }
 @media (max-width:760px) {
- .corporate-page { padding: 12px 16px 36px; }
+
  .corporate-page > section { scroll-margin-top: 85px; }
- .corporate-hero { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; grid-template-areas: "title" "gallery" "copy"; gap: 18px; margin: 14px 0 36px; }
- .corporate-hero-title { padding-top: 0; }
- .corporate-maker { margin-bottom: 12px; font-size: 12px; }
- .corporate-hero h1 { font-size: clamp(32px,9.1vw,40px); }
- .corporate-hero-copy > p, .corporate-contact p { font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
- .corporate-hero .corporate-gallery-controls { margin-bottom: 8px; }
+ .corporate-contact p { font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
  .corporate-section-heading { gap: 12px; margin-bottom: 18px; }
  .corporate-section-heading > svg { width: 28px; height: 30px; }
  .corporate-custom, .corporate-details, .corporate-contact { padding-top: 28px; margin-top: 32px; }
@@ -74,6 +60,5 @@ body:has(.corporate-lightbox[open]) { overflow: hidden; }
  .corporate-lightbox-heading h2 { font-size: 14px; }
  .corporate-lightbox-photo img { max-height: calc(100svh - 180px); }
 }
-.corporate-page .gift-home{width:100%}
 .corporate-page #portfolio{margin-block:40px}
 .corporate-page #portfolio h2{margin-bottom:24px}

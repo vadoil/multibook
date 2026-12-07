@@ -73,3 +73,19 @@ body {
   --color-sun: #ffda62;
   --color-stock: #faf8f1;
 }
+
+/* Одна бумага и одна шкала набора для публичных страниц магазина. */
+.store-body:has(.page-shell):not(:has([data-admin-surface])) {
+  --color-card: var(--color-paper);
+  --color-stock: var(--color-paper);
+  --color-ink: var(--color-press);
+  --color-accent: var(--color-press);
+  --color-muted: #535b54;
+  --color-line: #bcb9a9;
+  --edition-title: clamp(2.6rem, 5.05vw, 5.25rem);
+  --edition-section: clamp(2.15rem, 3.5vw, 3.65rem);
+  --edition-text: 1rem;
+  --edition-space: clamp(36px, 5vw, 80px);
+  --edition-shade: #071f20;
+  --edition-light: #fff9eb;
+}

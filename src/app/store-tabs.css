@@ -33,3 +33,13 @@
   .constructor-format-tab { flex-direction: column; gap: 4px; padding: 8px 4px; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .store-tab { transition: none; } }
+
+@media (min-width: 961px) and (max-width: 1260px) {
+  .store-header-inner { gap: 12px; }
+  .store-header .store-wordmark { font-size: 38px; gap: 6px; }
+  .store-header .store-navigation { gap: 2px; }
+  .store-header .store-navigation .store-tab { padding-inline: 8px; font-size: 13px; gap: 6px; }
+  .store-header-actions { gap: 6px; }
+  .store-cart-label { display: none; }
+  .store-header-actions > .store-cart { padding-inline: 10px; }
+}
