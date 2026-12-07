@@ -1,3 +1,4 @@
+import { stage as step } from "./StudioShell";
 import { SheetPreview } from "./SheetPreview";
 import Link from "next/link";
 import type { ContentItem } from "@/db/schema";
@@ -15,15 +16,6 @@ export type Filters = {
   kind?: string;
   angle?: string;
 };
-const tabs = [
-  ["now", "Сейчас"],
-  ["board", "Производство"],
-  ["plan", "План выпуска"],
-  ["preview", "Предпросмотр"],
-  ["ideas", "Темы и сюжеты"],
-  ["competitors", "Конкуренты"],
-  ["rules", "Стиль и правила"],
-];
 const research = [
   [
     "Atoma",
@@ -59,6 +51,18 @@ const research = [
   ],
 ];
 const ideas = [
+  [
+    "Сценка дома",
+    "Ты тоже хранишь размеры кухни рядом с рецептом сырников?",
+    "Дайте героям повод искать запись. Переставьте замеры к плану ремонта и вернитесь к шутке в последней реплике.",
+    "how",
+  ],
+  [
+    "Подарок от команды",
+    "Как подарить коллеге рабочий чат?",
+    "Пусть каждый напишет на отдельном листе фразу, которую в отделе узнают без подписи. Соберите страницы на диски.",
+    "business",
+  ],
   [
     "Рабочий стол",
     "На листе три правки от клиента. Зачем переписывать их в план проекта?",
@@ -107,16 +111,6 @@ export function Desk({
   const view = sp.view || "now";
   const label = (c: ContentItem) => (c.data.studio ? modes[c.data.studio.mode] : KIND_LABELS[c.kind]);
   const area = (c: ContentItem) => (c.angle === "business" ? "Бизнес-подарки" : "Витрина");
-  const step = (c: ContentItem) =>
-    c.data.studio?.pending
-      ? "agent"
-      : c.status === "published"
-        ? "published"
-        : c.status === "approved"
-          ? "approved"
-          : c.data.studio?.mode === "story" && !mediaFor(c)
-            ? "film"
-            : c.status;
   const stages = [
     ["agent", "Ждут подготовки"],
     ["draft", "Черновики"],
@@ -135,11 +129,11 @@ export function Desk({
         .toLowerCase()
         .includes((sp.q ?? "").trim().toLowerCase()) &&
       (view !== "waiting" || c.data.studio?.pending) &&
-      (view !== "review" || c.status === "review"),
+      (!["film", "review", "approved", "published"].includes(view) || step(c) === view),
   );
   function card(c: ContentItem) {
     const slug = items.find((row) => row.item.id === c.id)?.slug;
-    const full = view === "preview" || (view === "now" && step(c) === "review" && !!mediaFor(c));
+    const full = view === "preview" || (["review", "approved"].includes(view) || (view === "now" && step(c) === "review" && !!mediaFor(c)));
     const m = mediaFor(c),
       href = "/admin/content/" + c.id,
       poster = href + "/frame/0?w=360&v=" + c.updatedAt.getTime();
@@ -181,14 +175,69 @@ export function Desk({
   const shown = view === "now" ? ["review", "film", "approved", "agent", "draft"] : stages.map(([id]) => id);
   return (
     <section className="mb-production" id="production">
-      <nav aria-label="Разделы редакции" className="mb-nav">
-        {tabs.map(([k, t]) => (
-          <Link key={k} aria-current={view === k ? "page" : undefined} href={"?view=" + k + "#production"}>
-            {t}
-          </Link>
-        ))}
-      </nav>
-      {view === "competitors" ? (
+      {view === "stats" ? (
+        <>
+          <p>Сколько материалов каждого формата есть в редакции. Выпуск учитывается после ручной отметки.</p>
+          <div className="studio-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Формат</th>
+                  <th>Всего</th>
+                  <th>На проверке</th>
+                  <th>К выпуску</th>
+                  <th>Опубликовано</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from(new Set(items.map(({ item }) => label(item)))).map((name) => {
+                  const group = items.filter(({ item }) => label(item) === name);
+                  return (
+                    <tr key={name}>
+                      <th>{name}</th>
+                      <td>{group.length}</td>
+                      {["review", "approved", "published"].map((k) => (
+                        <td key={k}>{group.filter(({ item }) => step(item) === k).length}</td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : view === "formats" ? (
+        <div className="mb-notes">
+          {Object.entries(modes).map(([key, name]) => (
+            <article key={key}>
+              <h3>{name}</h3>
+              <p>
+                {
+                  (
+                    {
+                      story:
+                        "Два героя попадают в знакомую переделку. Покажите, как выручает блокнот, и оставьте самую смешную реплику на конец. Пример — ролик про трёх Саш.",
+                      post: "Одна ситуация, одно настоящее фото и короткий рассказ с ответом на вопрос с обложки.",
+                      carousel: "На первом слайде задайте вопрос. Дальше покажите действия по порядку и закончите результатом.",
+                      review:
+                        "Приложите ссылку и разрешение. Менеджер отвечает покупателю, а ИИ сверяет детали по карточке товара.",
+                      article:
+                        "Раз в неделю подробно ответьте на вопрос покупателя. Сверьте факты и добавьте ссылки на подходящие модели.",
+                      quick: "Быстрый анонс из фотографий товара с подписями.",
+                    } as Record<string, string>
+                  )[key]
+                }
+              </p>
+              <Link className="cf-ghost" href={"?kind=" + key + "#new"}>
+                Создать →
+              </Link>
+              <Link href={"?view=preview&format=" + key + "#studio-top"}>
+                Смотреть материалы ({items.filter(({ item }) => (item.data.studio?.mode ?? item.kind) === key).length})
+              </Link>
+            </article>
+          ))}
+        </div>
+      ) : view === "competitors" ? (
         <>
           <h2>Как показывают блокноты</h2>
           <p>
@@ -237,7 +286,7 @@ export function Desk({
             ],
             [
               "Как снимаем",
-              "Сначала руки и сам блокнот. Одна короткая плашка на действие. Для ролика берём вертикаль 9×16, для ленты 4×5. Тёмная зелень, бумага, один жёлтый акцент. Прямой шрифт.",
+              "Откройте сцену живой репликой. Как в ролике про трёх Саш, дайте героям поговорить, покажите переплёт в деле и вернитесь к шутке. Два голоса, тихая музыка. Для ролика берём вертикаль 9×16, для ленты 4×5. Тёмная зелень, бумага, один жёлтый акцент. Прямой шрифт.",
             ],
             [
               "Кто говорит",
@@ -278,7 +327,7 @@ export function Desk({
               ))}
             </select>
             <button className="cf-primary">Показать</button>
-            <Link href={"?view=" + (view === "waiting" || view === "review" ? "board" : view) + "#production"}>Сбросить</Link>
+            <Link href={"?view=" + view + "#production"}>Сбросить</Link>
           </form>
           {view === "plan" ? (
             <>
@@ -331,7 +380,7 @@ export function Desk({
             })
           )}
           {(!rows.length || (view === "now" && rows.every(({ item }) => item.status === "published"))) && (
-            <p>Здесь пока пусто. Можно выбрать сюжет в разделе «Темы и сюжеты».</p>
+            <p>Здесь пока нет материалов.</p>
           )}
         </>
       )}

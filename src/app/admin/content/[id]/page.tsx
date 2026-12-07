@@ -14,6 +14,7 @@ import { imagesFor } from "@/lib/editorial-images";
 import { current, modes } from "@/lib/studio";
 import { deleteContent, requestRevision, publishContent, regenerateContent, saveContent, setContentStatus } from "../actions";
 import { mediaFor } from "@/lib/studio-media";
+import { StudioShell, stage } from "@/components/content/StudioShell";
 import "../content.css";
 
 export const metadata: Metadata = { title: "Материал" };
@@ -76,7 +77,7 @@ export default async function ContentEditor({
     .slice(0, 8)
     .map((u) => `/_next/image?url=${encodeURIComponent(u)}&w=96&q=75`);
 
-  return (
+  const editor = (
     <div className="cf cf-editor">
       <Link href="/admin/content" className="cf-back">
         ← Все материалы
@@ -496,5 +497,10 @@ export default async function ContentEditor({
         </aside>
       </div>
     </div>
+  );
+  return (
+    <StudioShell items={db.select().from(schema.contentItems).all()} view={stage(item) === "agent" ? "waiting" : stage(item)}>
+      {editor}
+    </StudioShell>
   );
 }

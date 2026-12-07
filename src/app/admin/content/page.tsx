@@ -7,7 +7,8 @@ import { ProductPicker, SubmitButton } from "@/components/content/ContentControl
 import { aiReady } from "@/lib/ai";
 import { requireAdmin } from "@/lib/auth";
 import { ANGLES } from "@/lib/content";
-import { modes, weekKey } from "@/lib/studio";
+import { StudioShell, titleOf } from "@/components/content/StudioShell";
+import { modes } from "@/lib/studio";
 import { createContent } from "./actions";
 import "./content.css";
 
@@ -52,92 +53,89 @@ export default async function ContentBoard({
       type: p.type,
       image: p.images[0] ? `/_next/image?url=${encodeURIComponent(p.images[0])}&w=96&q=75` : null,
     }));
-  const waiting = items.filter((x) => x.item.data.studio?.pending).length;
-  const weekly = items.find((x) => x.item.data.studio?.week === weekKey());
+  const view = sp.view || (sp.kind || sp.idea || sp.product ? "new" : "now");
   return (
-    <div className="cf">
-      <header className="cf-head mb-desk">
-        <div>
-          <small>MULTIBOOK　 /　 АРТВОРК #381</small>
-          <h1>Контент-завод</h1>
-          <p>Здесь можно выбрать сюжет, собрать серию и проверить каждый материал перед выпуском.</p>
-        </div>
-        <div className="desk-links">
-          <a href="?view=review#production">На проверке · {items.filter((x) => x.item.status === "review").length}</a>
-          <a href="?view=waiting#production">Ждут агента · {waiting}</a>
-          <a href={weekly ? "/admin/content/" + weekly.item.id : "?kind=article#new"}>
-            {weekly ? "Открыть статью недели →" : "Запланировать статью недели ↓"}
-          </a>
-        </div>
-      </header>
-      {sp.error && (
-        <p className="cf-alert" role="alert">
-          {sp.error}
-        </p>
-      )}
+    <StudioShell items={items.map((x) => x.item)} view={view}>
+      <div className="cf">
+        <header className="studio-title">
+          <small>АРТВОРК #381　 /　 КОНТЕНТ-ЗАВОД</small>
+          <h1>{view === "new" ? "Новая тема" : titleOf(view)}</h1>
+        </header>
+        {sp.error && (
+          <p className="cf-alert" role="alert">
+            {sp.error}
+          </p>
+        )}
 
-      <details id="new" className="studio-new" open={!items.length || Boolean(sp.idea || sp.product || sp.kind || sp.error)}>
-        <summary>Новая тема и выбор форматов</summary>
-        <form action={createContent} className="cf-create">
-          <section>
-            <h2>Товар</h2>
-            <p className="cf-hint">
-              Выберите основу. Для бизнес-подарков берём фото выполненных заказов и ведём к расчёту тиража. Для розницы используем
-              фото и ссылку товара.
-            </p>
-            <ProductPicker products={products} initial={Number(sp.product) || undefined} />
-          </section>
-          <section>
-            <h2>Форматы</h2>
-            <p>Можно выбрать несколько. По одной теме редакция подготовит отдельный материал для каждого формата.</p>
-            <div className="cf-kinds">
-              {KINDS.map((k, i) => (
-                <label key={k.v}>
-                  <input
-                    type="checkbox"
-                    name="kind"
-                    value={k.v}
-                    defaultChecked={sp.kind === "article" ? k.v === "article" : i === 0}
-                  />
-                  <b>{modes[k.v]}</b>
-                  <small>{k.hint}</small>
-                </label>
-              ))}
-            </div>
-          </section>
-          <section>
-            <h2>Кто готовит материал</h2>
-            <select name="engine" aria-label="Исполнитель">
-              <option value="agent">Редакция · Codex или Claude</option>
-              <option value="router">Быстрый режим · {aiReady() ? "NordRouter" : "шаблон"}</option>
-            </select>
-            <p className="cf-hint">
-              Для серии всегда работает редакция. Быстрый режим доступен для поста, карусели и конструктора. При подключённой
-              модели расходуется её лимит. Остальные форматы попадут в очередь редакции.
-            </p>
-            <h2>О чём расскажем</h2>
-            <select defaultValue={sp.angle || "how"} name="angle" aria-label="Тема">
-              {ANGLES.map((a) => (
-                <option key={a.v} value={a.v}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
-            <h2>Замысел и источники</h2>
-            <textarea
-              name="note"
-              defaultValue={sp.idea}
-              rows={4}
-              placeholder="Необязательно. Например, что останется в блокноте после конференции? Для разбора приложите цитату, ссылку и основание для использования."
-            />
-            <SubmitButton className="cf-primary" pending="Готовим карточку…">
-              Добавить в работу
-            </SubmitButton>
-          </section>
-        </form>
-      </details>
+        {(view === "new" || sp.error || !items.length) && (
+          <details
+            id="new"
+            className="studio-new"
+            open={view === "new" || !items.length || Boolean(sp.idea || sp.product || sp.kind || sp.error)}
+          >
+            <summary>Новая тема и выбор форматов</summary>
+            <form action={createContent} className="cf-create">
+              <section>
+                <h2>Товар</h2>
+                <p className="cf-hint">
+                  Выберите основу. Для бизнес-подарков берём фото выполненных заказов и ведём к расчёту тиража. Для розницы
+                  используем фото и ссылку товара.
+                </p>
+                <ProductPicker products={products} initial={Number(sp.product) || undefined} />
+              </section>
+              <section>
+                <h2>Форматы</h2>
+                <p>Можно выбрать несколько. По одной теме редакция подготовит отдельный материал для каждого формата.</p>
+                <div className="cf-kinds">
+                  {KINDS.map((k, i) => (
+                    <label key={k.v}>
+                      <input
+                        type="checkbox"
+                        name="kind"
+                        value={k.v}
+                        defaultChecked={KINDS.some((kind) => kind.v === sp.kind) ? k.v === sp.kind : i === 0}
+                      />
+                      <b>{modes[k.v]}</b>
+                      <small>{k.hint}</small>
+                    </label>
+                  ))}
+                </div>
+              </section>
+              <section>
+                <h2>Кто готовит материал</h2>
+                <select name="engine" aria-label="Исполнитель">
+                  <option value="agent">Редакция · Codex или Claude</option>
+                  <option value="router">Быстрый режим · {aiReady() ? "NordRouter" : "шаблон"}</option>
+                </select>
+                <p className="cf-hint">
+                  Для серии всегда работает редакция. Быстрый режим доступен для поста, карусели и конструктора. При
+                  подключённой модели расходуется её лимит. Остальные форматы попадут в очередь редакции.
+                </p>
+                <h2>О чём расскажем</h2>
+                <select defaultValue={sp.angle || "how"} name="angle" aria-label="Тема">
+                  {ANGLES.map((a) => (
+                    <option key={a.v} value={a.v}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+                <h2>Замысел и источники</h2>
+                <textarea
+                  name="note"
+                  defaultValue={sp.idea}
+                  rows={4}
+                  placeholder="Необязательно. Например, что останется в блокноте после конференции? Для разбора приложите цитату, ссылку и основание для использования."
+                />
+                <SubmitButton className="cf-primary" pending="Готовим карточку…">
+                  Добавить в работу
+                </SubmitButton>
+              </section>
+            </form>
+          </details>
+        )}
 
-      <Desk items={items} sp={sp} />
-    </div>
+        {view !== "new" && <Desk items={items} sp={sp} />}
+      </div>
+    </StudioShell>
   );
 }
