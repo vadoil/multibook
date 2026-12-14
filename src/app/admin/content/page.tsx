@@ -11,6 +11,8 @@ import { StudioShell, titleOf } from "@/components/content/StudioShell";
 import { modes } from "@/lib/studio";
 import { createContent } from "./actions";
 import "./content.css";
+import { ReelLibrary } from "@/components/content/ReelLibrary";
+import { findReel, openingIndex, OPENING_LABELS, reelAssignment } from "@/lib/reel-library";
 
 export const metadata: Metadata = { title: "Контент-завод" };
 
@@ -26,10 +28,13 @@ const KINDS = [
 export default async function ContentBoard({
   searchParams,
 }: {
-  searchParams: Promise<Filters & { product?: string; error?: string }>;
+  searchParams: Promise<Filters & { product?: string; error?: string; reel?: string; opening?: string }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
+  const reel = findReel(sp.reel);
+  const opening = openingIndex(sp.opening);
+  const assignment = reel ? reelAssignment(reel, opening) : undefined;
   const items = db
     .select({ item: schema.contentItems, product: schema.products.shortTitle, slug: schema.products.slug })
     .from(schema.contentItems)
@@ -42,6 +47,8 @@ export default async function ContentBoard({
       title: schema.products.shortTitle,
       type: schema.products.type,
       images: schema.products.images,
+      slug: schema.products.slug,
+      stock: schema.products.stock,
     })
     .from(schema.products)
     .where(eq(schema.products.isActive, true))
@@ -51,9 +58,12 @@ export default async function ContentBoard({
       id: p.id,
       title: p.title,
       type: p.type,
+      slug: p.slug,
+      stock: p.stock,
       image: p.images[0] ? `/_next/image?url=${encodeURIComponent(p.images[0])}&w=96&q=75` : null,
     }));
-  const view = sp.view || (sp.kind || sp.idea || sp.product ? "new" : "now");
+  const view = sp.view || (sp.kind || sp.idea || sp.product || reel ? "new" : "now");
+  const eligible = reel ? products.filter((p) => p.image && ["Тетради", "Блокноты"].includes(p.type) && p.stock !== 0) : products;
   return (
     <StudioShell items={items.map((x) => x.item)} view={view}>
       <div className="cf">
@@ -67,21 +77,22 @@ export default async function ContentBoard({
           </p>
         )}
 
-        {(view === "new" || sp.error || !items.length) && (
+        {(view === "new" || sp.error || (!items.length && view !== "reels")) && (
           <details
             id="new"
             className="studio-new"
             open={view === "new" || !items.length || Boolean(sp.idea || sp.product || sp.kind || sp.error)}
           >
             <summary>Новая тема и выбор форматов</summary>
-            <form action={createContent} className="cf-create">
+            <form key={reel ? reel.id + opening : "new"} action={createContent} className="cf-create">
+              {reel && assignment && <div className="reels-handoff"><span className="reels-new">★ Новое</span><h2>{reel.id} · {reel.title} · начало {OPENING_LABELS[opening]}</h2><p>«{assignment.hook}»</p><p>Задание перенесено в форму. Выберите модель и нажмите «Добавить в работу», когда будете готовы. Карточка пока не создана.</p><input type="hidden" name="reelId" value={reel.id}/><input type="hidden" name="opening" value={OPENING_LABELS[opening]}/><a href="?view=reels#studio-top">Вернуться к подборке</a></div>}
               <section>
                 <h2>Товар</h2>
                 <p className="cf-hint">
                   Выберите основу. Для бизнес-подарков берём фото выполненных заказов и ведём к расчёту тиража. Для розницы
                   используем фото и ссылку товара.
                 </p>
-                <ProductPicker products={products} initial={Number(sp.product) || undefined} />
+                <ProductPicker products={eligible} initial={reel ? undefined : Number(sp.product) || undefined} verify={Boolean(reel)} />
               </section>
               <section>
                 <h2>Форматы</h2>
@@ -93,7 +104,8 @@ export default async function ContentBoard({
                         type="checkbox"
                         name="kind"
                         value={k.v}
-                        defaultChecked={KINDS.some((kind) => kind.v === sp.kind) ? k.v === sp.kind : i === 0}
+                        defaultChecked={reel ? k.v === "story" : KINDS.some((kind) => kind.v === sp.kind) ? k.v === sp.kind : i === 0}
+                        disabled={Boolean(reel) && k.v !== "story"}
                       />
                       <b>{modes[k.v]}</b>
                       <small>{k.hint}</small>
@@ -112,20 +124,22 @@ export default async function ContentBoard({
                   подключённой модели расходуется её лимит. Остальные форматы попадут в очередь редакции.
                 </p>
                 <h2>О чём расскажем</h2>
-                <select defaultValue={sp.angle || "how"} name="angle" aria-label="Тема">
+                <select key={reel?.id || "angle"} defaultValue={reel?.angle || sp.angle || "how"} name="angle" aria-label="Тема" disabled={Boolean(reel)}>
                   {ANGLES.map((a) => (
                     <option key={a.v} value={a.v}>
                       {a.label}
                     </option>
                   ))}
                 </select>
+                {reel && <input type="hidden" name="angle" value={reel.angle}/>}
                 <h2>Замысел и источники</h2>
                 <textarea
                   name="note"
-                  defaultValue={sp.idea}
+                  defaultValue={assignment?.brief || sp.idea}
                   rows={4}
                   placeholder="Необязательно. Например, что останется в блокноте после конференции? Для разбора приложите цитату, ссылку и основание для использования."
                 />
+                {assignment && <div className="reels-seed-fields"><label>openings · выбранное начало первым<textarea name="openings" readOnly value={assignment.openings.join("\n")} rows={4}/></label><label>proof · ограничения и план съёмки<textarea name="proof" readOnly value={assignment.proof} rows={8}/></label><p className="cf-hint">После выбора модель и источники её фото добавятся к proof. Задание останется в ручной очереди редакции.</p></div>}
                 <SubmitButton className="cf-primary" pending="Готовим карточку…">
                   Добавить в работу
                 </SubmitButton>
@@ -134,7 +148,7 @@ export default async function ContentBoard({
           </details>
         )}
 
-        {view !== "new" && <Desk items={items} sp={sp} />}
+        {view === "reels" ? <ReelLibrary /> : view !== "new" && <Desk items={items} sp={sp} />}
       </div>
     </StudioShell>
   );

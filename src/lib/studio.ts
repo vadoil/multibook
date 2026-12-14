@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { ContentData, ContentItem, Product } from "@/db/schema";
+import type { ReelSeed } from "./reel-library";
 
 export const modes = {
   story: "Сюжетный рилс",
@@ -59,18 +60,18 @@ export function weekKey(now = new Date()) {
   const year = date.getUTCFullYear();
   return year + "-W" + String(Math.ceil(((date.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7)).padStart(2, "0");
 }
-export function blank(p: Product, mode: Mode, brief: string, week?: string): ContentData {
+export function blank(p: Product, mode: Mode, brief: string, week?: string, seed?: ReelSeed): ContentData {
   const reel = mode === "story" || mode === "quick";
   return {
     cover: "full",
-    hook: "",
+    hook: seed?.hook ?? "",
     caption: "",
-    cta: "",
+    cta: seed?.cta ?? "",
     hashtags: [],
     template: "photo",
     slides: reel ? [] : [{ title: p.shortTitle, text: "", image: 0 }],
     scenes: reel ? [{ seconds: 4, image: 0, overlay: p.shortTitle, voice: "" }] : [],
-    studio: { mode, brief, pending: true, week },
+    studio: { mode, brief, pending: true, week, ...(seed ? { openings: seed.openings, proof: seed.proof } : {}) },
   };
 }
 export const instructions = [
@@ -200,7 +201,7 @@ export function receive(x: Record<string, unknown>) {
   );
 }
 
-export function enqueue(productId: number, mode: Mode, brief: string, angle: string, createdBy: string, series?: string) {
+export function enqueue(productId: number, mode: Mode, brief: string, angle: string, createdBy: string, series?: string, seed?: ReelSeed) {
   check(Object.hasOwn(modes, mode), "Неизвестный формат");
   const kind = mode === "story" || mode === "quick" ? "reel" : mode === "carousel" ? "carousel" : "post";
   const week = mode === "article" ? weekKey() : undefined;
@@ -225,7 +226,7 @@ export function enqueue(productId: number, mode: Mode, brief: string, angle: str
           angle,
           title: modes[mode] + " · " + p.shortTitle,
           data: (() => {
-            const d = blank(p, mode, str(brief, 2200, true), week);
+            const d = blank(p, mode, str(brief, 2200, true), week, mode === "story" ? seed : undefined);
             d.studio!.series = series;
             return d;
           })(),
