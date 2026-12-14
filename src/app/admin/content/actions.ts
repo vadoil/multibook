@@ -13,6 +13,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ANGLES, type Angle, composeFinal, frameCount, generateContent, normalizeData } from "@/lib/content";
 import { renderFrame } from "@/lib/content-render";
 import { CHANNELS, type Channel, publish } from "@/lib/publish";
+import { findReel, openingIndex, reelAssignment } from "@/lib/reel-library";
 
 // Каждое действие само проверяет права.
 
@@ -28,7 +29,9 @@ export async function createContent(fd: FormData) {
   const mode = String(fd.get("kind")) as Mode;
   if (!Object.hasOwn(modes, mode)) redirect("/admin/content?error=" + encodeURIComponent("Выберите хотя бы один формат"));
   const kind: ContentKind = mode === "story" || mode === "quick" ? "reel" : mode === "carousel" ? "carousel" : "post";
-  const angle = (ANGLES.find((a) => a.v === fd.get("angle"))?.v ?? "review") as Angle;
+  const reel = findReel(String(fd.get("reelId") ?? ""));
+  if (fd.has("reelId") && !reel) redirect("/admin/content?error=" + encodeURIComponent("Сюжет не найден. Выберите его в подборке заново."));
+  const angle = (reel?.angle ?? ANGLES.find((a) => a.v === fd.get("angle"))?.v ?? "review") as Angle;
   const p = getProduct(productId);
   if (!p || !CONTENT_KINDS.includes(kind)) redirect("/admin/content?error=" + encodeURIComponent("Выберите товар и формат"));
   const brief = String(fd.get("note") ?? "")
@@ -37,6 +40,11 @@ export async function createContent(fd: FormData) {
   if (!p.isActive || !p.images.length)
     redirect("/admin/content?error=" + encodeURIComponent("Нужен активный товар с фотографией"));
   const formats = [...new Set(fd.getAll("kind").map(String))].filter((v) => Object.hasOwn(modes, v)) as Mode[];
+  // Only an explicit submit creates a draft. Build the seed from curated sources,
+  // not from editable/hidden copies of openings and proof in the browser.
+  if (reel && (mode !== "story" || formats.length !== 1 || !["Тетради", "Блокноты"].includes(p.type) || p.stock === 0))
+    redirect("/admin/content?error=" + encodeURIComponent("Для сюжета выберите доступную модель блокнота и формат story."));
+  const seed = reel ? reelAssignment(reel, openingIndex(String(fd.get("opening") ?? "")), p) : undefined;
   if (formats.length > 1) {
     const series = randomUUID();
     const ids = db.transaction(() => formats.map((m) => enqueue(p.id, m, brief, angle, admin.email, series).id), {
@@ -45,7 +53,7 @@ export async function createContent(fd: FormData) {
     redirect("/admin/content?ids=" + ids.join(",") + "#production");
   }
   if (fd.get("engine") !== "router" || ["article", "review", "story"].includes(mode)) {
-    const { id } = enqueue(p.id, mode, brief, angle, admin.email);
+    const { id } = enqueue(p.id, mode, brief, angle, admin.email, undefined, seed);
     redirect("/admin/content/" + id);
   }
   const g = await generateContent(p, kind, angle, String(fd.get("note") ?? ""));

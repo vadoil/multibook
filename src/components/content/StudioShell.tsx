@@ -31,6 +31,7 @@ const groups: readonly (readonly [string, ...(readonly [string, string, string])
   ],
   [
     "База редакции",
+    ["reels", "Рилсы и хуки", "M3 8h18v13H3zM3 8 2 4l18-3 1 4M8 3l3 4m4-5 3 4M10 12l5 3-5 3z"],
     ["competitors", "Конкуренты", "M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0m-2 4 7 7"],
     ["formats", "Форматы", "M3 4h9v16H3zM15 4h6v7h-6zM15 14h6v6h-6z"],
     ["rules", "Стиль и правила", "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
@@ -89,6 +90,7 @@ export function StudioShell({ items, view, children }: { items: ContentItem[]; v
                   <path d={path} />
                 </svg>
                 {name}
+                {key === "reels" && <span className="reels-menu-new">★ Новое</span>}
                 {key in counts && <b>{counts[key as keyof typeof counts]}</b>}
               </Link>
             ))}
