@@ -29,20 +29,45 @@ function discYs(top: number, h: number, n: number) {
   return Array.from({ length: n }, (_, i) => top + pad + (i * (h - 2 * pad)) / Math.max(1, n - 1));
 }
 
-function Discs({ cx, ys, discs, top = false }: { cx: number; ys: number[]; discs: NonNullable<NotebookLook["discs"]>; top?: boolean }) {
+function Discs({ cx, ys, discs, top = false, rear = false }: { cx: number; ys: number[]; discs: NonNullable<NotebookLook["discs"]>; top?: boolean; rear?: boolean }) {
+  const id = useId().replace(/:/g, "");
   const r = discs.diameter === 24 ? 15 : discs.diameter === 18 ? 12 : 13.5;
   const c = discs.hex;
+  // The disc lies across the edge of the cover. From the front its face is
+  // foreshortened into a narrow oval; only its inner rim crosses the cut-out.
+  const center = -r * 0.2;
+  const ry = r * 0.19;
+  const depth = r * 0.18;
   return (
-    <g key={`${c}-${discs.diameter}-${cx}-${ys.length}`}>
+    <g key={`${c}-${discs.diameter}-${cx}-${ys.length}`} data-binding-side={top ? "top" : rear ? "right" : "left"}>
+      <defs>
+        <linearGradient id={`${id}-disc-face`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={shade(c, discs.metal ? 0.58 : 0.28)} />
+          <stop offset=".38" stopColor={c} />
+          <stop offset=".72" stopColor={shade(c, -0.16)} />
+          <stop offset="1" stopColor={shade(c, discs.metal ? 0.34 : 0.12)} />
+        </linearGradient>
+        <linearGradient id={`${id}-disc-edge`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={shade(c, -0.12)} />
+          <stop offset="1" stopColor={shade(c, -0.48)} />
+        </linearGradient>
+      </defs>
       {ys.map((y, i) => (
-        <g key={i} transform={top ? `translate(${y - cx} ${cx - y})` : undefined}>
+        <g key={i} transform={`translate(${top ? y : cx} ${top ? cx : y})${top ? " rotate(90)" : rear ? " scale(-1 1)" : ""}`}>
         <g className="nb-disc" style={{ animationDelay: `${i * 45}ms` }}>
-          <circle cx={cx} cy={y} r={r} fill={c} stroke={shade(c, -0.3)} />
-          <circle cx={cx} cy={y} r={r - 4} fill="none" stroke={shade(c, discs.metal ? 0.6 : 0.35)} strokeWidth={1.4} opacity={0.7} />
+          <ellipse cx={center + 1} cy={depth + 1} rx={r * 0.94} ry={ry} fill="#000" opacity=".12" />
           <path
-            d={`M${cx - r * 0.55} ${y - r * 0.55}a${r * 0.8} ${r * 0.8} 0 0 1 ${r * 0.7} -${r * 0.25}`}
+            d={`M${center - r} ${-depth / 2}a${r} ${ry} 0 0 0 ${r * 2} 0v${depth}a${r} ${ry} 0 0 1 ${-r * 2} 0z`}
+            fill={`url(#${id}-disc-edge)`}
+            stroke={shade(c, -0.38)}
+            strokeWidth=".6"
+          />
+          <ellipse cx={center} cy={-depth / 2} rx={r} ry={ry} fill={`url(#${id}-disc-face)`} stroke={shade(c, -0.3)} strokeWidth=".65" />
+          <ellipse cx={center} cy={-depth / 2} rx={r * 0.72} ry={ry * 0.68} fill={shade(c, -0.08)} stroke={shade(c, discs.metal ? 0.42 : 0.2)} strokeWidth=".65" />
+          <path
+            d={`M${center - r * 0.85} ${-depth / 2 - ry * 0.26}q${r * 0.58} ${-ry * 0.9} ${r * 1.15} ${-ry * 0.5}`}
             stroke="#fff"
-            strokeWidth={2}
+            strokeWidth={discs.metal ? 1.2 : 0.8}
             fill="none"
             opacity={discs.metal ? 0.8 : 0.45}
             strokeLinecap="round"
@@ -162,7 +187,6 @@ export function NotebookPreview({
               <rect x={x + 3} y={y + 4} width={w - 7} height={h - 7} rx="3" fill={paper} />
               <rect x={x + 3} y={y + 4} width={w - 7} height={h - 7} rx="3" fill={`url(#${id}-edge)`} />
             </g>
-            {look.discs && <Discs cx={binding} ys={ys} discs={look.discs} top={topBinding} />}
             <g key={`${view}-${face?.artwork ?? faceColor}`} className={face ? "nb-bump" : ""}>
               <rect className="nb-t" x={x} y={y} width={w} height={h} rx="6" style={{ fill: face?.artwork ? faceColor : "#e9e3d8", stroke: shade(faceColor, -0.25) }} />
               {face?.artwork ? <image data-cover-artwork href={face.artwork} x={x} y={y} width={w} height={h} preserveAspectRatio="none" clipPath={`url(#${id}-cover)`} /> : <>
@@ -172,6 +196,7 @@ export function NotebookPreview({
               </>}
               {!look.discs && !topBinding && ys.map((dy) => <rect key={dy} x={rear ? x + w - 11 : x} y={dy - 3} width="11" height="6" rx="3" fill={shade(faceColor, -0.35)} opacity=".55" />)}
             </g>
+            {look.discs && <Discs cx={binding} ys={ys} discs={look.discs} top={topBinding} rear={rear} />}
           </>
         )}
       </svg>
