@@ -22,9 +22,12 @@ export type NotebookLook = {
 const VB_W = 360;
 const FLOOR = 420;
 const PAPER = { white: "#fbfaf6", cream: "#f3e9d3" };
-const A5 = { w: 280, h: 380, discs: 8 };
+const A5 = { w: 280, h: 380, discs: 6 };
 
-function discYs(top: number, h: number, n: number) {
+function discYs(top: number, h: number, n: number, grouped = false) {
+  // Match the six cut-outs on the real cover: three above and three below
+  // the clear middle section. The same positions are used for the sheets.
+  if (grouped && n === 6) return [0.075, 0.195, 0.315, 0.675, 0.795, 0.915].map((p) => top + h * p);
   const pad = h * 0.085;
   return Array.from({ length: n }, (_, i) => top + pad + (i * (h - 2 * pad)) / Math.max(1, n - 1));
 }
@@ -136,7 +139,11 @@ export function NotebookPreview({
   const paper = PAPER[look.paper ?? "white"];
   const t = look.sheets ? Math.min(18, 3 + look.sheets / 8) : 2;
   const shape = look.shape ?? A5;
-  const { h, discs: nDiscs } = shape;
+  const { h } = shape;
+  const topBinding = look.binding === "top";
+  // Older saved A5 previews carry eight discs; resolve their visual geometry
+  // here as well, so existing cart thumbnails match the actual cover.
+  const nDiscs = !topBinding && shape.w === A5.w && h === A5.h ? A5.discs : shape.discs;
   const w = view !== "open" && look.coverAspect ? Math.min(316, h * look.coverAspect) : shape.w;
 
   // Закрытый блокнот: по центру, корешок с дисками слева.
@@ -145,8 +152,7 @@ export function NotebookPreview({
   const rear = view === "back";
   const face = rear ? look.back : look.front;
   const faceColor = (rear ? bc : fc);
-  const topBinding = look.binding === "top";
-  const ys = topBinding ? discYs(x + 12, w - 24, nDiscs) : discYs(y, h, nDiscs);
+  const ys = topBinding ? discYs(x + 12, w - 24, nDiscs) : discYs(y, h, nDiscs, nDiscs === 6);
   const binding = topBinding ? y + 1 : rear ? x + w - 1 : x + 1;
 
   // Одна страница в пропорциях выбранного формата: разметка видна крупно.

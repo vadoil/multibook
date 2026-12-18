@@ -194,7 +194,7 @@ export function Constructor({
     sheets,
     paper: (main ?? chosen[0])?.paper,
     pages: [ruling, ruling],
-    shape: { w: F.w, h: F.h, discs: frontArt?.discs ?? F.discs },
+    shape: { w: F.w, h: F.h, discs: parts ? 6 : (frontArt?.discs ?? F.discs) },
     binding: frontArt?.binding,
     coverAspect: parts ? 5 / 6 : undefined,
   };
@@ -477,7 +477,7 @@ export function Constructor({
         <Step
           n={parts ? 4 : 3}
           title="Диски"
-          hint={parts ? "Упаковка 8 дисков — ровно на один блокнот" : "Свои диски уже в комплекте. Цветные наборы можно добавить отдельно"}
+          hint={parts ? "На А5 — 6 дисков: 3 сверху и 3 снизу. В упаковке 8 штук" : "Свои диски уже в комплекте. Цветные наборы можно добавить отдельно"}
           done={parts ? !!disc : true}
           aside={
             parts && (
