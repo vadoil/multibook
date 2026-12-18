@@ -22,11 +22,34 @@ export type NotebookLook = {
 const VB_W = 360;
 const FLOOR = 420;
 const PAPER = { white: "#fbfaf6", cream: "#f3e9d3" };
-const A5 = { w: 280, h: 380, discs: 8 };
+const A5 = { w: 280, h: 380, discs: 6 };
 
-function discYs(top: number, h: number, n: number) {
+function discYs(top: number, h: number, n: number, grouped = false) {
+  // Match the six cut-outs on the real cover: three above and three below
+  // the clear middle section. The same positions are used for the sheets.
+  if (grouped && n === 6) return [0.075, 0.195, 0.315, 0.675, 0.795, 0.915].map((p) => top + h * p);
   const pad = h * 0.085;
   return Array.from({ length: n }, (_, i) => top + pad + (i * (h - 2 * pad)) / Math.max(1, n - 1));
+}
+
+// Some rectified photographs already include the bases of the top discs.
+// Follow those mounting points instead of spacing a second set independently.
+const TOP_DISC_X: Record<string, readonly number[]> = {
+  "675381731332-front.webp": [0.19, 0.493, 0.795],
+  "415892771372-front.webp": [0.216, 0.502, 0.782],
+  "415892771372-back.webp": [0.17, 0.465, 0.76],
+  "556603302972-back.webp": [0.167, 0.467, 0.77],
+  "170390006762-front.webp": [0.236, 0.557, 0.879],
+  "366455669952-front.webp": [0.234, 0.529, 0.83],
+  "688087953432-front.webp": [0.215, 0.506, 0.797],
+  "514198838482-front.webp": [0.209, 0.506, 0.804],
+};
+
+function topDiscXs(x: number, w: number, n: number, artwork?: string, mirror = false) {
+  if (n !== 3) return discYs(x + 12, w - 24, n);
+  const stops = TOP_DISC_X[artwork?.split("/").pop() ?? ""] ?? [0.2, 0.5, 0.8];
+  const positions = mirror ? stops.map((p) => 1 - p).reverse() : stops;
+  return positions.map((p) => x + w * p);
 }
 
 function Discs({ cx, ys, discs, top = false, rear = false }: { cx: number; ys: number[]; discs: NonNullable<NotebookLook["discs"]>; top?: boolean; rear?: boolean }) {
@@ -136,7 +159,11 @@ export function NotebookPreview({
   const paper = PAPER[look.paper ?? "white"];
   const t = look.sheets ? Math.min(18, 3 + look.sheets / 8) : 2;
   const shape = look.shape ?? A5;
-  const { h, discs: nDiscs } = shape;
+  const { h } = shape;
+  const topBinding = look.binding === "top";
+  // Older saved A5 previews carry eight discs; resolve their visual geometry
+  // here as well, so existing cart thumbnails match the actual cover.
+  const nDiscs = !topBinding && shape.w === A5.w && h === A5.h ? A5.discs : shape.discs;
   const w = view !== "open" && look.coverAspect ? Math.min(316, h * look.coverAspect) : shape.w;
 
   // Закрытый блокнот: по центру, корешок с дисками слева.
@@ -145,8 +172,9 @@ export function NotebookPreview({
   const rear = view === "back";
   const face = rear ? look.back : look.front;
   const faceColor = (rear ? bc : fc);
-  const topBinding = look.binding === "top";
-  const ys = topBinding ? discYs(x + 12, w - 24, nDiscs) : discYs(y, h, nDiscs);
+  const ys = topBinding
+    ? topDiscXs(x, w, nDiscs, face?.artwork ?? look.front?.artwork, rear && !face?.artwork)
+    : discYs(y, h, nDiscs, nDiscs === 6);
   const binding = topBinding ? y + 1 : rear ? x + w - 1 : x + 1;
 
   // Одна страница в пропорциях выбранного формата: разметка видна крупно.
