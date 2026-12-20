@@ -545,3 +545,11 @@ body:has([data-admin-surface]) .store-main .font-display {
 .work-gallery li::before, .work-gallery li::marker { content: none; }
 .work-gallery img { object-fit: cover; }
 @media (prefers-reduced-motion: reduce) { .video-facade-play { transition: none; } }
+
+/* Original Multibook artwork, shared by the public header and footer. */
+.store-wordmark .brand-original { display:block; width:215px; height:auto; mix-blend-mode:multiply; }
+.store-footer-brand-icon { width:48px; height:48px; object-fit:contain; mix-blend-mode:multiply; }
+.store-footer-wordmark { font-size:0; line-height:1; padding-block:24px; }
+.store-footer-wordmark .brand-original { margin-inline:auto; display:block; width:min(660px,100%); height:auto; mix-blend-mode:multiply; }
+@media (max-width:1000px) { .store-wordmark .brand-original { width:180px; } }
+@media (max-width:760px) { .store-wordmark .brand-original { width:176px; } }

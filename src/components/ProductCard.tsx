@@ -1,21 +1,16 @@
-import Link from "next/link";
 import type { Product } from "@/db/schema";
 import { formatPrice } from "@/lib/catalog";
-import { ProductVisual } from "./ProductVisual";
-import { showsCover } from "./product/photos";
+import { ProductCardSurface } from "./product/ProductCardSurface";
+import { productPhotos, showsCover } from "./product/photos";
 
 export function ProductCard({ product, photoIndex, displayName, detail }: { product: Product; photoIndex?: number; displayName?: string; detail?: string }) {
+  // This common insert advertises unrelated investment courses, not the pictured product.
+  const photos = [...new Set(productPhotos(product))].filter(src => !src.endsWith("/8952f586a684893fbc0002bd173f19c1.jpg"));
   const out = product.stock !== null && product.stock <= 0;
   const name = product.type === "Блокноты" ? product.title.match(/["«]([^"»]+)["»]/)?.[1] : undefined;
   const kind = product.type === "Блокноты" ? /еженедельник/i.test(product.title) ? "Еженедельник" : /ежедневник/i.test(product.title) ? "Ежедневник" : "Блокнот" : product.type;
   return (
-    <Link
-      href={`/product/${product.slug}`}
-      className="shop-product-card group flex flex-col gap-3 rounded-[var(--radius-card)] p-2 transition hover:bg-card"
-    >
-      <div className="transition duration-300 group-hover:-translate-y-1">
-        <ProductVisual product={product} index={photoIndex ?? (showsCover(product) ? 0 : 1)} />
-      </div>
+    <ProductCardSurface href={`/product/${product.slug}`} title={product.title} images={photos} cover={showsCover(product)} initialIndex={photoIndex ?? (showsCover(product) ? 0 : 1)}>
       <div className="flex flex-col gap-1 px-1 pb-1">
         <span className="shop-product-type text-xs text-muted">{kind}</span>
         <span className="line-clamp-2 font-medium leading-snug">{displayName ?? name ?? product.shortTitle}</span>
@@ -28,6 +23,6 @@ export function ProductCard({ product, photoIndex, displayName, detail }: { prod
           {out && <span className="text-sm text-warn">нет в наличии</span>}
         </span>
       </div>
-    </Link>
+    </ProductCardSurface>
   );
 }

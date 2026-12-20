@@ -1,0 +1,13 @@
+.card-photo-browser { position:relative; aspect-ratio:4/5; width:100%; overflow:hidden; border-radius:var(--radius-card); background:var(--color-paper); isolation:isolate; }
+.card-photo-browser img { object-fit:cover; }
+.card-photo-cover img { object-fit:contain; }
+.card-photo-visible { opacity:1; }
+.card-photo-pending { opacity:0; }
+.card-photo-empty { position:absolute; inset:0; display:grid; place-items:center; color:var(--color-muted); font-size:14px; }
+.card-photo-indicator { position:absolute; inset:0 0 auto; padding:10px; display:flex; gap:9px; align-items:center; opacity:0; pointer-events:none; background:linear-gradient(var(--color-paper),transparent); transition:opacity .15s; }
+.card-photo-progress { display:flex; gap:3px; flex:1; min-width:0; }
+.card-photo-progress i { flex:1; height:3px; background:var(--color-line); border-radius:2px; }
+.card-photo-progress i[data-current] { background:var(--color-accent); }
+.card-photo-indicator > span { flex:none; padding:3px 6px; border-radius:4px; background:var(--color-card); color:var(--color-ink); font-size:10px; line-height:1.4; font-variant-numeric:tabular-nums; }
+.shop-product-card:focus-visible .card-photo-indicator { opacity:1; }
+@media (any-hover:hover) and (any-pointer:fine) { .shop-product-card:hover .card-photo-indicator { opacity:1; } }
