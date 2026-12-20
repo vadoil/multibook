@@ -1,0 +1,30 @@
+[
+  {
+    "source": "photo_2026-12-20_18-01-42_343271.jpg",
+    "sha256": "25327bf9a6f47d38caf3efa83fbbc5948ad3d145a61587c4ff25475e2fbdf983",
+    "file": "/box-media/box-1.webp",
+    "width": 960,
+    "height": 1280
+  },
+  {
+    "source": "photo_2026-12-20_18-01-42_343270.jpg",
+    "sha256": "07885096520c8a00b7e545d54f0151575b7c637b5b316695514e1c29a59e6fe9",
+    "file": "/box-media/box-2.webp",
+    "width": 960,
+    "height": 1280
+  },
+  {
+    "source": "photo_2026-12-20_18-01-42_343269.jpg",
+    "sha256": "d27684584a08312c7a4b58b1babf45f02f424fa821c64428b657d6545cce13d3",
+    "file": "/box-media/box-3.webp",
+    "width": 960,
+    "height": 1280
+  },
+  {
+    "source": "photo_2026-12-20_18-01-42_343268.jpg",
+    "sha256": "713566cb73af19a42a9f23cdfb77828077d01d26514408a5a14571b481e287e9",
+    "file": "/box-media/box-4.webp",
+    "width": 960,
+    "height": 1280
+  }
+]

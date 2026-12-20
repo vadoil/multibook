@@ -52,7 +52,7 @@ grep -q 'id="brief"' /tmp/mb-gifts.html
 curl -fsS --max-time 20 $c/catalog -o /tmp/mb-cat.html; grep -q 'breadcrumbs' /tmp/mb-cat.html; grep -q 'page-shell' /tmp/mb-cat.html
 curl -fsS --max-time 20 $c/product/modulnaya-tetrad-a5-s-nabornym-blokom-multibook-7-106603 -o /tmp/mb-prod.html; grep -q 'product-purchase' /tmp/mb-prod.html
 curl -fsS --max-time 20 $c/privacy -o /tmp/mb-priv.html; grep -q 'mb_session' /tmp/mb-priv.html; ! grep -q 'localhost:3000' /tmp/mb-priv.html
-for p in /consent /how-it-works /corporate /video /design-preview /constructor /cart /delivery; do test "$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' $c$p)" = 200 || { echo "FAIL $p"; exit 1; }; done
+for p in /consent /how-it-works /corporate /box-media /video /design-preview /constructor /cart /delivery; do test "$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' $c$p)" = 200 || { echo "FAIL $p"; exit 1; }; done
 code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' $c/admin/content); echo "admin/content -> $code"; [ "$code" = 307 ] || [ "$code" = 302 ] || [ "$code" = 303 ]
 test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' $c/hero/paper-lifestyle-desk-product.webp)" = 200
 runuser -u multibook-preview -- env DATABASE_PATH="$db" /usr/local/bin/node scripts/editorial-agent.cjs list >/dev/null
