@@ -1,0 +1,31 @@
+{
+  "brand": {
+    "website": "https://multi-book.ru/",
+    "wordmark": "https://static.tildacdn.com/tild3634-3162-4030-b961-366365396266/Mb_logo_L.gif",
+    "icon": "https://static.tildacdn.com/tild6361-3539-4364-b931-633738643765/FICON-04.svg",
+    "processing": "First complete logo frame, whitespace trimmed, lossless WebP. Original icon reused."
+  },
+  "real_product": {
+    "uid": "937894370012",
+    "name": "Важная птица",
+    "url": "https://static.tildacdn.com/stor3864-6662-4739-a165-343231663537/1cd5a4b945492a80750b3fa7cd7f8427.jpg",
+    "sha256": "fee262f756d4986b6025777a47308e1632f953cf909b6e1ae08d58e021491f72",
+    "mask": "bird-open.png"
+  },
+  "existing_real_layers": "docs/design/paper-hero/sources.json",
+  "generated_backgrounds": [
+    {
+      "file": "public/hero/usage/morning-v1.webp",
+      "sha256": "97f3b93e6fb5d76fb08acb7db586d6173ea30d2b373d94047e34c1203bf30c6f"
+    },
+    {
+      "file": "public/hero/usage/meeting-v1.webp",
+      "sha256": "20aeef4dd65714d707d53257236d8db774384b37461b1282b1434db23ff108e0"
+    },
+    {
+      "file": "public/hero/usage/workshop-v1.webp",
+      "sha256": "c4d4d482488d5923394a8a81a92b2c1f7c0a69f589e8f2dfb2ff00a5077fcffa"
+    }
+  ],
+  "mode": "Built-in image_gen. Backgrounds only; no generated product pixels. Catalogue RGB remains a separate DOM layer; the original JPEG hash is verified."
+}

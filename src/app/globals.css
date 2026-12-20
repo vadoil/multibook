@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
-/* Тёплая бумага, бордовые чернила и акцент выбранной журнальной концепции. */
+/* Бумага, графит, медь и золото из визуального языка multi-book.ru. */
 @theme {
-  --color-paper: #eee7db;
-  --color-card: #faf5ec;
-  --color-ink: #462c2b;
-  --color-muted: #6f5b53;
-  --color-line: #d0c3b5;
-  --color-accent: #823a31;
+  --color-paper: #f6f3ed;
+  --color-card: #fffdf9;
+  --color-ink: #1f2021;
+  --color-muted: #625a54;
+  --color-line: #d7cfc4;
+  --color-accent: #b1512d;
   --color-ok: #2b633f;
   --color-warn: #93411e;
   --font-display: var(--font-concept-serif), system-ui, sans-serif;
@@ -71,23 +71,23 @@ body {
 }
 
 @theme {
-  --color-press: #103d3c;
-  --color-sun: #ffda62;
-  --color-stock: #faf8f1;
+  --color-press: #1f2021;
+  --color-sun: #dab259;
+  --color-stock: #fffdf9;
 }
 
 /* Одна бумага и одна шкала набора для публичных страниц магазина. */
 .store-body:has(.page-shell):not(:has([data-admin-surface])) {
-  --color-card: var(--color-paper);
-  --color-stock: var(--color-paper);
+  --color-card: #fffdf9;
+  --color-stock: #fffdf9;
   --color-ink: var(--color-press);
-  --color-accent: var(--color-press);
-  --color-muted: #535b54;
-  --color-line: #bcb9a9;
+  --color-accent: #b1512d;
+  --color-muted: #625a54;
+  --color-line: #d7cfc4;
   --edition-title: clamp(2.6rem, 5.05vw, 5.25rem);
   --edition-section: clamp(2.15rem, 3.5vw, 3.65rem);
   --edition-text: 1rem;
   --edition-space: clamp(36px, 5vw, 80px);
-  --edition-shade: #071f20;
-  --edition-light: #fff9eb;
+  --edition-shade: #1f2021;
+  --edition-light: #fffdf9;
 }

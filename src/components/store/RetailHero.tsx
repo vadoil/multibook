@@ -2,13 +2,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CollectionFrame } from "./CollectionFrame";
+import { RetailScene } from "./RetailScene";
 import "./retail-hero.css";
 
 type Slide = { scene: string; name: string; title: string; accent: string; copy: string; href: string; price: string };
 export function RetailHero({ slides, ozon }: { slides: Slide[]; ozon: string }) {
   const [i, set] = useState(0);
   const slide = slides[i] ?? slides[0];
-  const city = slide.scene === "city-meeting";
   return (
     <section className="gift-stage city-stage" aria-label="Коллекция Multibook" aria-roledescription="Карусель">
       <div className="gift-copy">
@@ -18,15 +18,11 @@ export function RetailHero({ slides, ozon }: { slides: Slide[]; ozon: string }) 
             <div key={s.scene} aria-hidden={i !== n}>
               {i === n ? (
                 <h1>
-                  {s.title}
-                  <br />
-                  <span>{s.accent}</span>
+                  <span>{s.title}</span><span>{s.accent}</span>
                 </h1>
               ) : (
                 <div className="edition-title">
-                  {s.title}
-                  <br />
-                  {s.accent}
+                  <span>{s.title}</span><span>{s.accent}</span>
                 </div>
               )}
               <p>{s.copy}</p>
@@ -50,17 +46,7 @@ export function RetailHero({ slides, ozon }: { slides: Slide[]; ozon: string }) 
         caption={"«" + slide.name + "»" + (slide.price ? " · " + slide.price : "")}
       >
         <Link className="city-scene" href={slide.href} aria-label={"Открыть «" + slide.name + "»"}>
-          <img
-            className={city ? "city-view" : "city-view collection-view"}
-            src={"/hero/" + slide.scene + (city ? "" : "-2560") + ".webp"}
-            fetchPriority="high"
-            alt=""
-          />
-          {city && (
-            <div className="city-object">
-              <img src="/hero/paper-lifestyle-gallery-product.webp" alt="" width={938} height={1132} fetchPriority="high" />
-            </div>
-          )}
+          <RetailScene key={slide.scene} scene={slide.scene} />
         </Link>
       </CollectionFrame>
     </section>

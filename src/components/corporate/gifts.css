@@ -65,8 +65,8 @@
   gap: 12px;
   border: 0;
   border-radius: 7px;
-  background: var(--color-sun);
-  color: var(--color-press);
+  background: var(--color-accent);
+  color: var(--edition-light);
   min-height: 52px;
   padding: 12px 20px;
   font-weight: 650;
@@ -75,7 +75,8 @@
 }
 .gift-action:hover,
 .gift-brief .gift-action:hover {
-  background: var(--color-paper);
+  background: var(--color-sun);
+  color: var(--color-press);
 }
 .gift-photo {
   position: relative;

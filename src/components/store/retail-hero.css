@@ -1,75 +1,33 @@
-.city-stories {
-  display: grid;
-}
-.city-stories > div {
-  grid-area: 1/1;
-  display: flex;
-  flex-direction: column;
-}
-.city-stories > div[aria-hidden="true"] {
-  visibility: hidden;
-}
-.city-stories p {
-  max-width: 40ch;
-}
-.city-scene {
-  position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-  isolation: isolate;
-}
-.city-view {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-}
-.city-object {
-  position: absolute;
-  height: 54%;
-  bottom: 12%;
-  left: 13%;
-  aspect-ratio: 938/1132;
-  max-width: 38%;
-  display: flex;
-  align-items: end;
-}
-.city-object img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom;
-  transform: perspective(720px) rotateY(15deg) rotateZ(-1deg);
-  filter: drop-shadow(5px 4px 1px #160f09) drop-shadow(12px 7px 8px #1a0d045c);
-}
-.city-object:before {
-  content: "";
-  position: absolute;
-  bottom: -3%;
-  left: 1%;
-  width: 154%;
-  height: 10%;
-  background: #140900bf;
-  filter: blur(9px);
-  transform: skewX(-55deg);
-  border-radius: 50%;
-}
-
-.city-view.collection-view {
-  object-position: 94% center;
-}
-.city-scene .city-object {
-  bottom: 18%;
-  height: 50%;
-}
-@media (max-width: 780px) {
-  .city-scene .city-object {
-    left: 10%;
-    bottom: 23%;
-    height: 49%;
-  }
+.city-stage .gift-copy { container-type:inline-size; }
+.city-stories { display:grid; }
+.city-stories > div { grid-area:1/1; display:flex; flex-direction:column; }
+.city-stories > div[aria-hidden=true] { visibility:hidden; }
+.city-stories p { max-width:39ch; }
+.store-main .page-shell.edition .city-stage .city-stories :is(h1,.edition-title) { font-size:clamp(28px,13cqi,56px); line-height:1.08; letter-spacing:-.035em; padding-block:22px; text-wrap:initial; }
+.city-stories :is(h1,.edition-title) > span { display:block; white-space:nowrap; }
+.city-stories :is(h1,.edition-title) > span:first-child { color:var(--edition-light); }
+.city-stories :is(h1,.edition-title) > span:last-child { color:var(--color-sun); }
+.city-stage .gift-label { text-transform:none; letter-spacing:0; font-size:13px; font-weight:500; }
+.city-stage .gift-photo { min-height:520px; }
+.city-scene { position:absolute; inset:0; display:block; overflow:hidden; isolation:isolate; }
+.usage-environment { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 35%; }
+.usage-product { position:absolute; pointer-events:none; filter:drop-shadow(3px 8px 4px color-mix(in srgb,var(--color-ink) 44%,transparent)); }
+.usage-product > img { display:block; width:100%; height:auto; }
+.usage-product-open { left:0; top:auto; bottom:-5%; width:100%; transform:perspective(900px) rotateX(48deg) rotateZ(3deg); transform-origin:50% 100%; }
+.usage-product-open > img { mask-image:url('/hero/usage/bird-open-mask.webp'); mask-size:100% 100%; mask-repeat:no-repeat; mask-mode:luminance; }
+.usage-product-lying { left:24%; bottom:16%; width:58%; transform:perspective(900px) rotateX(35deg) rotateZ(-12deg); transform-origin:50% 100%; }
+.usage-product-flat { left:16%; bottom:9%; width:68%; transform:perspective(900px) rotateX(43deg) rotateZ(-9deg); transform-origin:50% 100%; }
+.city-stage .gift-controls { padding-top:56px; }
+@media (max-width:1150px) and (min-width:781px) { .city-stage .gift-photo { min-height:470px; } }
+@media (max-width:780px) {
+  .city-stage .gift-photo { min-height:0; aspect-ratio:1.18; }
+  .city-stage .gift-copy { padding:22px 20px 24px; }
+  .store-main .page-shell.edition .city-stage .city-stories :is(h1,.edition-title) { padding-block:16px; }
+  .city-stage .gift-label { font-size:11px; }
+  .city-stage .gift-copy p:not(.gift-label) { font-size:14px; line-height:1.6; }
+  .city-stage .gift-links { margin-top:20px; }
+  .usage-product-open { top:auto; bottom:-7%; left:-6%; width:115%; }
+  .usage-product-lying { left:21%; bottom:16%; width:63%; }
+  .usage-product-flat { left:15%; bottom:12%; width:72%; }
+  .city-stage .gift-controls { font-size:13px; padding-top:45px; }
 }

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { BrandGlyph } from "../design/BrandGlyph";
+import { BrandLogo } from "./BrandLogo";
 
 export function StoreFooter() {
   return (
     <footer className="store-footer" id="contacts">
       <div className="store-footer-top">
         <div className="store-footer-intro">
-          <BrandGlyph />
+          <img className="store-footer-brand-icon" src="/brand/multibook-original-icon.svg" alt="" width={48} height={48} />
           <p>
             Модульные блокноты на дисках
             <br />
@@ -33,7 +33,7 @@ export function StoreFooter() {
         </div>
       </div>
       <div className="store-footer-wordmark" translate="no" aria-hidden="true">
-        multibook
+        <BrandLogo decorative />
       </div>
       <div className="store-footer-bottom">
         <span>

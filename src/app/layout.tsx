@@ -31,7 +31,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#eee7db",
+  themeColor: "#f6f3ed",
 };
 
 import { CookieNotice } from "@/components/store/CookieNotice";

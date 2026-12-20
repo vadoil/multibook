@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CartLink } from "../CartLink";
-import { BrandGlyph } from "../design/BrandGlyph";
+import { BrandLogo } from "./BrandLogo";
 import { StoreNavIcon, type StoreNavKind } from "./StoreNavIcon";
 import { DesignVariantNav } from "../design/DesignVariantNav";
 
@@ -51,8 +51,7 @@ export function StoreHeader({ previewEnabled = false }: { previewEnabled?: boole
           aria-current={pathname === "/" ? "page" : undefined}
           onClick={() => setOpen(false)}
         >
-          <BrandGlyph />
-          <span translate="no">multibook</span>
+          <BrandLogo decorative />
         </Link>
         <nav className="store-navigation" aria-label="Основное меню">
           {navigation.map((link) => (
