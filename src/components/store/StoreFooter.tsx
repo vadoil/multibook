@@ -16,7 +16,6 @@ export function StoreFooter() {
         </div>
         <nav aria-label="Меню в подвале">
           <Link href="/corporate">Корпоративным клиентам</Link>
-          <Link href="/corporate#cover-studio">Примерить дизайн обложки</Link>
           <Link href="/catalog">Магазин</Link>
           <Link href="/constructor">Конструктор</Link>
           <Link href="/video">Как устроен блокнот</Link>

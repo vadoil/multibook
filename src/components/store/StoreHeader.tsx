@@ -9,10 +9,10 @@ import { StoreNavIcon, type StoreNavKind } from "./StoreNavIcon";
 import { DesignVariantNav } from "../design/DesignVariantNav";
 
 const navigation = [
-  { href: "/corporate", label: "Корпоративным", icon: "gift" },
   { href: "/catalog", label: "Витрина", icon: "shop" },
   { href: "/constructor", label: "Конструктор", icon: "constructor" },
   { href: "/video", label: "Как устроен блокнот", icon: "binding" },
+  { href: "/corporate", label: "Корпоративным клиентам", icon: "gift" },
 ];
 
 export function StoreHeader({ previewEnabled = false }: { previewEnabled?: boolean }) {

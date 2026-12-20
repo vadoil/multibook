@@ -1,77 +1,61 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import photos from "./photos.json";
-import { CollectionFrame } from "../store/CollectionFrame";
-import { BindingFeature } from "../guide/BindingFeature";
+import { StoreNavIcon } from "../store/StoreNavIcon";
 
 const projects = [
   [1, "Обложка с виниловой пластинкой"],
-  [14, "Золотая отделка на чёрной обложке"],
-  [17, "Программа конференции и страницы для заметок"],
-  [3, "Настольный и карманный форматы"],
+  [0, "Обложка и страницы в стиле компании"],
+  [3, "Два формата для одного бренда"],
+  [17, "Программа события и фирменные страницы"],
 ] as const;
 const occasions = [
-  [12, "Партнёрам", "Подарочная обложка, тиснение и личное обращение на первой странице."],
-  [0, "Команде", "Фирменные разделители, полезные контакты и место для рабочих записей."],
-  [17, "На конференцию", "Программа и спикеры в начале. После встречи эти листы легко заменить."],
+  [12, "Партнёрам"],
+  [0, "Команде"],
+  [17, "На конференцию"],
 ] as const;
 
 export function CorporateHero() {
-  const [i, set] = useState(0);
-  const [id, caption] = projects[i];
-  const photo = photos.find((p) => p.id === id)!;
+  const [index, setIndex] = useState(0);
+  const [photoId, caption] = projects[index];
+  const photo = photos.find(p => p.id === photoId)!;
+  const id = useId();
+  const move = (delta: number) => setIndex(value => (value + delta + projects.length) % projects.length);
   return (
-      <section className="gift-stage corporate-hero" aria-label="Корпоративные блокноты">
-        <div className="gift-copy">
-          <p className="gift-label">Своя типография · Артворк №381</p>
-          <h1>
-            Блокноты
-            <br />
-            <span>для компаний</span>
-          </h1>
-          <p>
-            Ваш дизайн на обложке, фирменные страницы внутри. Напечатаем и соберём тираж для команды, партнёров или мероприятия.
-          </p>
-          <div className="gift-links">
-            <Link className="gift-action" href="/corporate#brief">
-              Рассчитать тираж <span aria-hidden>↗</span>
-            </Link>
-            <Link href="#cover-studio">
-              Примерить дизайн <span aria-hidden>→</span>
-            </Link>
-          </div>
+    <section className="corporate-hero" aria-labelledby="corporate-title">
+      <div className="corporate-hero-copy">
+        <p className="corporate-maker"><StoreNavIcon kind="gift" />Своя типография Артворк №381</p>
+        <h1 id="corporate-title">Блокноты<br />с вашим брендом</h1>
+        <p>Для команды, партнёров и событий. Фирменная обложка, свои страницы и упаковка — напечатаем и соберём ваш тираж.</p>
+        <div className="corporate-hero-actions">
+          <Link className="gift-action" href="#brief">Рассчитать тираж</Link>
+          <Link className="corporate-text-link" href="#portfolio">Смотреть работы <span aria-hidden="true">↓</span></Link>
         </div>
-        <CollectionFrame index={i} count={projects.length} change={set} caption={caption}>
-          <img src={photo.src} alt={caption} fetchPriority="high" width={photo.width} height={photo.height} />
-        </CollectionFrame>
-      </section>
-  );
-}
-
-export function GiftShowcase() {
-  return (
-    <div className="gift-home">
-      <CorporateHero />
-      <section className="gift-ideas" aria-labelledby="gift-heading">
-        <div className="gift-row">
-          <h2 id="gift-heading">Кому дарим?</h2>
-          <Link href="/constructor">Собрать один блокнот →</Link>
+        <p className="corporate-maker-note">От идеи на бумаге до готового подарка.</p>
+      </div>
+      <div className="corporate-hero-gallery" role="region" aria-label="Примеры корпоративных блокнотов" aria-roledescription="карусель" onKeyDown={event => {
+        if(event.key === "ArrowLeft" || event.key === "ArrowRight") {event.preventDefault();move(event.key === "ArrowRight" ? 1 : -1);}
+      }}>
+        <figure id={id}>
+          <a href={photo.src} target="_blank" rel="noopener noreferrer" aria-label={`Открыть фотографию: ${caption}`}>
+            <img src={photo.src} alt={caption} width={photo.width} height={photo.height} fetchPriority="high" />
+          </a>
+          <figcaption>
+            <span aria-live="polite" aria-atomic="true">{caption}</span>
+            <div className="corporate-hero-arrows">
+              <button type="button" aria-label="Предыдущая работа" aria-controls={id} onClick={() => move(-1)}>←</button>
+              <button type="button" aria-label="Следующая работа" aria-controls={id} onClick={() => move(1)}>→</button>
+            </div>
+          </figcaption>
+        </figure>
+        <div className="corporate-hero-thumbs" aria-label="Выбрать работу">
+          {projects.map(([n, title], i) => <button key={n} type="button" aria-pressed={i===index} aria-controls={id} aria-label={`Показать: ${title}`} onClick={() => setIndex(i)}>
+            <img src={photos.find(p => p.id===n)!.preview} alt="" width={100} height={68} />
+          </button>)}
         </div>
-        <div className="gift-options">
-          {occasions.map(([n, title, desc]) => (
-            <Link key={n} href={"/corporate?occasion=" + encodeURIComponent(title) + "#brief"}>
-              <img loading="lazy" src={photos.find((p) => p.id === n)!.src} alt={photos.find((p) => p.id === n)!.title} />
-              <h3>
-                {title} <span aria-hidden>↗</span>
-              </h3>
-              <p>{desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <BindingFeature corporate />
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -79,20 +63,10 @@ export function GiftBrief({ email, initial }: { email: string; initial?: string 
   const [text, setText] = useState("");
   const [copied, copy] = useState(false);
   const [occasion, choose] = useState(initial && occasions.some((o) => o[1] === initial) ? initial : "Партнёрам");
-  const [preview, setPreview] = useState("");
-  useEffect(() => {
-    const read = () => {
-      try {
-        const value = sessionStorage.getItem("mb-cover-brief");
-        if (value) { setPreview(value.slice(0, 500)); setText(""); copy(false); sessionStorage.removeItem("mb-cover-brief"); }
-      } catch { /* The brief can still be filled manually in private mode. */ }
-    };
-    read(); window.addEventListener("mb-cover-brief", read);
-    return () => window.removeEventListener("mb-cover-brief", read);
-  }, []);
   return (
     <section id="brief" className="gift-brief">
-      <div>
+      <div className="corporate-brief-copy">
+        <img src="/corporate/18-preview.webp" alt="Синий фирменный блокнот Multibook в подарочной упаковке" width={600} height={400} loading="lazy" />
         <p className="gift-label">Обсудить заказ</p>
         <h2>Рассчитаем ваш тираж</h2>
         <p>Расскажите, кому готовите подарок и к какой дате. Если есть логотип или пример обложки, приложите файл к письму.</p>
@@ -113,12 +87,10 @@ export function GiftBrief({ email, initial }: { email: string; initial?: string 
               "Количество — " + (d.get("qty") || "пока обсуждаем"),
               "Когда нужны — " + (d.get("date") || "срок уточняется"),
               String(d.get("note") || ""),
-              preview,
             ].join("\n"),
           );
         }}
       >
-        {preview && <div className="gift-preview-brief"><strong>Ваша примерка</strong><p>{preview}</p><small>Скачанный PNG приложите к письму отдельно.</small><button type="button" onClick={() => {setPreview("");setText("");copy(false);}}>Убрать примерку из письма</button></div>}
         <label>
           Кому дарим
           <select value={occasion} onChange={(e) => choose(e.target.value)}>
