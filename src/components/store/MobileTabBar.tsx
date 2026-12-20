@@ -23,16 +23,16 @@ export function MobileTabBar() {
     return () => document.removeEventListener("click", rememberBeforeNavigation, true);
   }, [pathname, rememberConstructor]);
   if (pathname.startsWith("/admin")) return null;
-  const shop = pathname === "/" || pathname.startsWith("/catalog") || pathname.startsWith("/product/");
+  const shop = pathname.startsWith("/catalog") || pathname.startsWith("/product/");
   const constructor = pathname === "/constructor";
   const account = pathname.startsWith("/account");
   const cart = pathname === "/cart" ? "page" : /^\/(order|pay)\//.test(pathname) ? "location" : undefined;
   return (
     <nav className="mobile-tabbar" aria-label="Быстрый доступ">
+      <Link href="/corporate" aria-label="Корпоративным клиентам" aria-current={pathname === "/corporate" ? "page" : pathname === "/" ? "location" : undefined}><StoreNavIcon kind="gift"/><span>Компаниям</span></Link>
       <Link href="/catalog" aria-current={shop ? pathname === "/catalog" ? "page" : "location" : undefined}>
         <StoreNavIcon kind="shop" /><span>Витрина</span>
       </Link>
-      <Link href="/corporate" aria-label="Бизнес-подарки" aria-current={pathname==="/corporate"?"page":undefined}><StoreNavIcon kind="gift"/><span>Подарки</span></Link>
       <Link
         href={constructorHref}
         aria-current={constructor ? "page" : undefined}

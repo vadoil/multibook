@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import photos from "./photos.json";
 import { CollectionFrame } from "../store/CollectionFrame";
@@ -17,30 +17,28 @@ const occasions = [
   [17, "На конференцию", "Программа и спикеры в начале. После встречи эти листы легко заменить."],
 ] as const;
 
-export function GiftShowcase() {
+export function CorporateHero() {
   const [i, set] = useState(0);
   const [id, caption] = projects[i];
   const photo = photos.find((p) => p.id === id)!;
   return (
-    <div className="gift-home">
-      <section className="gift-stage" aria-label="Корпоративные подарки">
+      <section className="gift-stage corporate-hero" aria-label="Корпоративные блокноты">
         <div className="gift-copy">
-          <p className="gift-label">Бизнес-подарки · Артворк №381</p>
+          <p className="gift-label">Своя типография · Артворк №381</p>
           <h1>
             Блокноты
             <br />
-            <span>с логотипом</span>
+            <span>для компаний</span>
           </h1>
           <p>
-            Напечатаем обложку в цветах компании. Внутрь добавим обращение к партнёру, план проекта для команды или программу
-            конференции.
+            Ваш дизайн на обложке, фирменные страницы внутри. Напечатаем и соберём тираж для команды, партнёров или мероприятия.
           </p>
           <div className="gift-links">
             <Link className="gift-action" href="/corporate#brief">
               Рассчитать тираж <span aria-hidden>↗</span>
             </Link>
-            <Link href="#portfolio">
-              Все работы <span aria-hidden>→</span>
+            <Link href="#cover-studio">
+              Примерить дизайн <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -48,6 +46,13 @@ export function GiftShowcase() {
           <img src={photo.src} alt={caption} fetchPriority="high" width={photo.width} height={photo.height} />
         </CollectionFrame>
       </section>
+  );
+}
+
+export function GiftShowcase() {
+  return (
+    <div className="gift-home">
+      <CorporateHero />
       <section className="gift-ideas" aria-labelledby="gift-heading">
         <div className="gift-row">
           <h2 id="gift-heading">Кому дарим?</h2>
@@ -74,6 +79,17 @@ export function GiftBrief({ email, initial }: { email: string; initial?: string 
   const [text, setText] = useState("");
   const [copied, copy] = useState(false);
   const [occasion, choose] = useState(initial && occasions.some((o) => o[1] === initial) ? initial : "Партнёрам");
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    const read = () => {
+      try {
+        const value = sessionStorage.getItem("mb-cover-brief");
+        if (value) { setPreview(value.slice(0, 500)); setText(""); copy(false); sessionStorage.removeItem("mb-cover-brief"); }
+      } catch { /* The brief can still be filled manually in private mode. */ }
+    };
+    read(); window.addEventListener("mb-cover-brief", read);
+    return () => window.removeEventListener("mb-cover-brief", read);
+  }, []);
   return (
     <section id="brief" className="gift-brief">
       <div>
@@ -97,10 +113,12 @@ export function GiftBrief({ email, initial }: { email: string; initial?: string 
               "Количество — " + (d.get("qty") || "пока обсуждаем"),
               "Когда нужны — " + (d.get("date") || "срок уточняется"),
               String(d.get("note") || ""),
+              preview,
             ].join("\n"),
           );
         }}
       >
+        {preview && <div className="gift-preview-brief"><strong>Ваша примерка</strong><p>{preview}</p><small>Скачанный PNG приложите к письму отдельно.</small><button type="button" onClick={() => {setPreview("");setText("");copy(false);}}>Убрать примерку из письма</button></div>}
         <label>
           Кому дарим
           <select value={occasion} onChange={(e) => choose(e.target.value)}>

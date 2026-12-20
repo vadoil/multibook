@@ -9,8 +9,8 @@ import { StoreNavIcon, type StoreNavKind } from "./StoreNavIcon";
 import { DesignVariantNav } from "../design/DesignVariantNav";
 
 const navigation = [
+  { href: "/corporate", label: "Корпоративным", icon: "gift" },
   { href: "/catalog", label: "Витрина", icon: "shop" },
-  { href: "/corporate", label: "Бизнес-подарки", icon: "gift" },
   { href: "/constructor", label: "Конструктор", icon: "constructor" },
   { href: "/video", label: "Как устроен блокнот", icon: "binding" },
 ];
@@ -39,7 +39,7 @@ export function StoreHeader({ previewEnabled = false }: { previewEnabled?: boole
     };
   }, [open]);
   const current = (href: string) =>
-    pathname === href || (pathname === "/" && href === "/catalog") ||
+    pathname === href ||
     (href === "/catalog" && pathname.startsWith("/product/"));
   return (
     <header className="store-header">
@@ -48,6 +48,7 @@ export function StoreHeader({ previewEnabled = false }: { previewEnabled?: boole
           href="/"
           className="store-wordmark"
           aria-label="Multibook — главная"
+          aria-current={pathname === "/" ? "page" : undefined}
           onClick={() => setOpen(false)}
         >
           <BrandGlyph />

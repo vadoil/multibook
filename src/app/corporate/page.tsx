@@ -7,6 +7,7 @@ import { CategoryTabIcon, StoreTabLink } from "@/components/store/StoreTab";
 import { ServiceIcon } from "@/components/store/ServiceIcon";
 import { SITE } from "@/lib/site";
 import "./corporate.css";
+import { CoverStudio } from "@/components/corporate/CoverStudio";
 
 export const metadata: Metadata = {
   title: "Корпоративные блокноты",
@@ -26,6 +27,7 @@ export default async function CorporatePage({searchParams}:{searchParams:Promise
   return (
     <div className="corporate-page page-shell edition">
       <GiftShowcase />
+      <CoverStudio />
       <section id="portfolio" className="corporate-details"><h2>Работы типографии</h2><CorporateGallery photos={portfolio} label="Портфолио корпоративных блокнотов" variant="details" /></section>
       <GiftBrief key={occasion} initial={occasion} email={SITE.emailCorporate} />
       <section className="corporate-custom" aria-labelledby="corporate-custom-title">

@@ -5,7 +5,7 @@ import type { Ruling } from "@/components/NotebookPreview";
 import { getProduct, listProducts } from "@/lib/catalog";
 import { FORMAT_KEYS, FORMATS, formatByDb, type FormatKey } from "@/lib/formats";
 import type { Product } from "@/db/schema";
-import { StoreTabLink } from "@/components/store/StoreTab";
+import { CategoryTabIcon, StoreTabLink } from "@/components/store/StoreTab";
 import type { AccessoryOpt } from "@/components/constructor/AccessoryCarousel";
 
 export const metadata: Metadata = {
@@ -147,6 +147,7 @@ export default async function ConstructorPage({ searchParams }: { searchParams: 
       <p className="mt-3 max-w-2xl text-muted">
         Обложки, блоки листов и диски — ваш блокнот по частям. Превью и стоимость меняются сразу.
       </p>
+      <StoreTabLink href="/corporate#cover-studio" className="constructor-cover-link mt-4" icon={<CategoryTabIcon type="Обложки" />}>Свой дизайн для компании · примерить обложку</StoreTabLink>
 
       <nav aria-label="Формат" className="mt-6 grid grid-cols-3 gap-2 sm:flex">
         {available.map((k) => {

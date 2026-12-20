@@ -16,6 +16,8 @@
   --radius-xl: 6px;
   --radius-2xl: 10px;
   --shadow-paper: 0 10px 34px #462c2b0b;
+  --site-width: 1280px;
+  --site-gutter: clamp(20px, 3vw, 40px);
 }
 
 html {
