@@ -1,56 +1,60 @@
-import { GiftBrief, GiftShowcase } from "@/components/corporate/GiftShowcase";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CorporateHero, GiftBrief } from "@/components/corporate/GiftShowcase";
 import { CorporateGallery } from "@/components/corporate/CorporateGallery";
 import photos from "@/components/corporate/photos.json";
-import { CategoryTabIcon, StoreTabLink } from "@/components/store/StoreTab";
+import { CategoryTabIcon } from "@/components/store/StoreTab";
 import { ServiceIcon } from "@/components/store/ServiceIcon";
 import { SITE } from "@/lib/site";
 import "./corporate.css";
-import { CoverStudio } from "@/components/corporate/CoverStudio";
 
 export const metadata: Metadata = {
-  title: "Корпоративные блокноты",
-  description:
-    "Блокноты Multibook с вашим брендом: обложки, блоки и диски под задачу, своя типография. Сувениры для клиентов и фирменные блокноты для команды.",
+  title: "Корпоративным клиентам · Блокноты с вашим брендом",
+  description: "Корпоративные блокноты Multibook: реальные работы, варианты обложек, фирменные страницы и подарочная упаковка. Печать и сборка в своей типографии.",
   alternates: { canonical: "/corporate" },
 };
 
-function MailIcon() {
-  return <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2" /><path d="m5 9 11 8L27 9" /></svg>;
-}
+const featured = [1, 0, 3, 14, 17, 18];
+const options = [
+  { id: 20, title: "Обложка", copy: "Логотип, фирменный цвет или свой сюжет. Подберём материал и способ нанесения.", type: "Обложки" },
+  { id: 2, title: "Страницы", copy: "Планер, программа встречи, рабочие бланки и разделители. Наполнение под вашу задачу.", type: "Блоки" },
+  { id: 14, title: "Подарочная подача", copy: "Упаковка и сборка комплекта. Обсудим, каким его получит ваша команда или партнёры.", type: "Аксессуары" },
+];
 
-export default async function CorporatePage({searchParams}:{searchParams:Promise<{occasion?:string}>}) {
-  const {occasion}=await searchParams;
-  const portfolio = photos.filter(photo => photo.group === "portfolio").sort((a, b) => Number(b.id === 1) - Number(a.id === 1));
-  const details = photos.filter(photo => photo.group === "details");
+export default async function CorporatePage({ searchParams }: { searchParams: Promise<{ occasion?: string }> }) {
+  const { occasion } = await searchParams;
+  const portfolio = featured.map(id => photos.find(photo => photo.id === id)!);
+  const details = photos.filter(photo => !featured.includes(photo.id));
   return (
     <div className="corporate-page page-shell edition">
-      <GiftShowcase />
-      <CoverStudio />
-      <section id="portfolio" className="corporate-details"><h2>Работы типографии</h2><CorporateGallery photos={portfolio} label="Портфолио корпоративных блокнотов" variant="details" /></section>
-      <GiftBrief key={occasion} initial={occasion} email={SITE.emailCorporate} />
-      <section className="corporate-custom" aria-labelledby="corporate-custom-title">
-        <div className="corporate-section-heading"><ServiceIcon kind="corporate" /><h2 id="corporate-custom-title" className="font-display">Что можно сделать</h2></div>
-        <ul className="corporate-options">
-          <li><CategoryTabIcon type="Обложки" /><span>Мягкие и твёрдые обложки с логотипом и фирменными цветами</span></li>
-          <li><CategoryTabIcon type="Блоки" /><span>Свои страницы: планеры, чек-листы, бланки, разделители и рубрикаторы</span></li>
-          <li><CategoryTabIcon type="Диски" /><span>Диски нужного цвета и диаметра под толщину блока</span></li>
-          <li><ServiceIcon kind="delivery" /><span>Подарочная упаковка и сборка тиража</span></li>
-        </ul>
-        <div className="corporate-config"><p>Материалы и отделку можно выбрать в корпоративном конфигураторе нашей типографии.</p><a href="https://381artwork.ru/multibook_config" target="_blank" rel="noopener noreferrer" className="store-tab"><CategoryTabIcon type="Аксессуары" />Корпоративный конфигуратор <span aria-hidden="true">↗</span></a></div>
+      <nav className="breadcrumbs" aria-label="Хлебные крошки"><ol><li><Link href="/">Главная</Link></li><li aria-current="page">Корпоративным клиентам</li></ol></nav>
+      <CorporateHero />
+
+      <section id="portfolio" className="corporate-section" aria-labelledby="corporate-works-title">
+        <header className="corporate-section-heading"><div><h2 id="corporate-works-title">У каждого бренда<br />свой блокнот</h2><p>Наши работы: от фирменных страниц до необычных обложек. Нажмите на фото, чтобы рассмотреть детали.</p></div><a className="corporate-text-link" href="#brief">Обсудить похожий <span aria-hidden="true">↗</span></a></header>
+        <CorporateGallery photos={portfolio} label="Наши корпоративные работы" variant="portfolio" />
       </section>
 
-      <section id="details" className="corporate-details" aria-labelledby="corporate-details-title">
-        <div className="corporate-section-heading"><CategoryTabIcon type="Обложки" /><div><h2 id="corporate-details-title" className="font-display">Multibook в деталях</h2><p>Фактура обложки, печать, страницы и упаковка — рассмотрите наши работы крупно.</p></div></div>
+      <section className="corporate-section corporate-possibilities" aria-labelledby="corporate-options-title">
+        <header className="corporate-section-heading"><div><h2 id="corporate-options-title">Фирменный — до последнего листа</h2><p>Можно оформить обложку, напечатать свои страницы и собрать подарочный комплект.</p></div></header>
+        <div className="corporate-options">
+          {options.map(item => <article key={item.id}>
+            <img src={photos.find(photo => photo.id === item.id)!.src} alt={photos.find(photo => photo.id === item.id)!.title} width={600} height={400} loading="lazy" />
+            <h3><CategoryTabIcon type={item.type} />{item.title}</h3><p>{item.copy}</p>
+          </article>)}
+        </div>
+      </section>
+
+      <section id="details" className="corporate-section" aria-labelledby="corporate-details-title">
+        <header className="corporate-section-heading"><div><h2 id="corporate-details-title">Ещё идеи для вашего тиража</h2><p>Материалы, форматы, линовка и отделка — листайте настоящие работы типографии.</p></div></header>
         <CorporateGallery photos={details} label="Варианты оформления Multibook" variant="details" />
       </section>
 
+      <GiftBrief key={occasion} initial={occasion} email={SITE.emailCorporate} />
       <section id="corporate-contact" className="corporate-contact" aria-labelledby="corporate-contact-title">
-        <div><div className="corporate-section-heading"><MailIcon /><h2 id="corporate-contact-title" className="font-display">Как обсудить заказ</h2></div><p>Пришлите тираж, сроки, макеты или идею.</p><p>Печатаем в собственной типографии Артворк №381. Чтобы прикинуть состав, соберите образец в конструкторе и пришлите ссылку на сборку.</p><div className="corporate-actions"><StoreTabLink href="/constructor" icon={<CategoryTabIcon type="Тетради" />}>Собрать образец</StoreTabLink><StoreTabLink href="/video" icon={<CategoryTabIcon type="Блоки" />}>Инструкция и макеты для печати</StoreTabLink></div></div>
-        <div className="corporate-contact-card"><a href={`mailto:${SITE.emailCorporate}`} className="corporate-email"><MailIcon />{SITE.emailCorporate}</a><a href={SITE.phoneHref} className="corporate-phone">{SITE.phone}</a><p>{SITE.hours}</p><p>Организациям выставляем счёт; оплата по безналичному расчёту.</p></div>
+        <div><h2 id="corporate-contact-title">Обсудим вашу идею</h2><p>Пришлите примерный тираж, сроки и пожелания. Если макета пока нет, начнём с задачи и подберём оформление.</p></div>
+        <div className="corporate-contact-card"><a href={`mailto:${SITE.emailCorporate}`} className="corporate-email"><ServiceIcon kind="corporate" />{SITE.emailCorporate}</a><a href={SITE.phoneHref} className="corporate-phone">{SITE.phone}</a><p>{SITE.hours}</p><p>Для организаций — счёт и безналичная оплата.</p></div>
       </section>
-      <a href="https://multi-book.ru/corporatives" target="_blank" rel="noopener noreferrer" className="corporate-original">Исходное портфолио Multibook <span aria-hidden="true">↗</span></a>
     </div>
   );
 }

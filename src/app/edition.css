@@ -39,14 +39,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-/* Тонируем только нейтральные подложки портфолио. В увеличении остаётся оригинал. */
-.corporate-page :is(.gift-photo, .corporate-photo, .gift-options a) {
-  isolation: isolate;
-  background: var(--color-paper);
-}
-.corporate-page :is(.gift-photo, .corporate-photo, .gift-options a) > img {
-  mix-blend-mode: multiply;
-}
 .corporate-page .gift-brief h2 {
   margin: 0.45em 0;
 }

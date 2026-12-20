@@ -7,14 +7,11 @@ import { listProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/money";
 import { SITE } from "@/lib/site";
 import { organizationJsonLd } from "@/lib/seo";
-import { CorporateHero } from "@/components/corporate/GiftShowcase";
-import { CoverStudio } from "@/components/corporate/CoverStudio";
-import { HomeAudience } from "@/components/store/HomeAudience";
 
 export const metadata = {
-  title: "Корпоративные блокноты с вашим дизайном · Multibook",
+  title: "Ежедневники и блокноты на дисках Multibook",
   description:
-    "Блокноты с вашим дизайном для команды, партнёров и мероприятий. Своя типография, фирменные страницы и примерка обложки. Готовые ежедневники — для себя.",
+    "Выберите ежедневник на сайте или на Ozon. Соберите блокнот со сменными страницами для себя или закажите бизнес-подарки с логотипом.",
 };
 export const dynamic = "force-dynamic";
 
@@ -83,8 +80,7 @@ export default function Home() {
     <>
       <JsonLd data={organizationJsonLd()} />
       <div className="page-shell edition retail-home">
-        <HomeAudience corporate={<CorporateHero />} retail={slides.length > 0 ? <RetailHero slides={slides} ozon={SITE.ozonNotebooks} /> : <CorporateHero />} />
-        <CoverStudio />
+        {slides.length > 0 && <RetailHero slides={slides} ozon={SITE.ozonNotebooks} />}
         <HomeStorefront products={all} />
         <BindingFeature />
         <section className="edition-build">

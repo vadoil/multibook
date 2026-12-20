@@ -41,11 +41,13 @@ systemctl stop multibook-preview-check.service 2>/dev/null || true
 systemd-run --quiet --unit=multibook-preview-check --collect --property=User=multibook-preview --property=Group=multibook-preview --property="WorkingDirectory=$rel" --property=MemoryMax=512M --property=Nice=10 --setenv=NODE_ENV=production --setenv=NODE_OPTIONS=--max-old-space-size=192 --setenv=MALLOC_ARENA_MAX=2 --setenv=UV_THREADPOOL_SIZE=2 --setenv=HOSTNAME=127.0.0.1 --setenv=PORT=4318 --setenv=DATABASE_PATH=$db --setenv=SITE_URL=https://sport-brend.ru --setenv=DEMO_PAYMENTS=1 --setenv=DESIGN_PREVIEW=1 /usr/local/bin/node server.js
 c=http://127.0.0.1:4318
 curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 20 -fsS $c/ -o /tmp/mb-home.html
-grep -q 'home-audience' /tmp/mb-home.html
-grep -q 'corporate-hero' /tmp/mb-home.html
-grep -q 'id="cover-studio"' /tmp/mb-home.html
+grep -q 'city-stage' /tmp/mb-home.html
+grep -q 'ozon-shop' /tmp/mb-home.html
+! grep -q 'id="cover-studio"' /tmp/mb-home.html
 curl -fsS --max-time 20 $c/corporate -o /tmp/mb-gifts.html
-grep -q 'gift-stage' /tmp/mb-gifts.html
+grep -q 'corporate-hero' /tmp/mb-gifts.html
+grep -q 'id="portfolio"' /tmp/mb-gifts.html
+! grep -q 'id="cover-studio"' /tmp/mb-gifts.html
 grep -q 'id="brief"' /tmp/mb-gifts.html
 curl -fsS --max-time 20 $c/catalog -o /tmp/mb-cat.html; grep -q 'breadcrumbs' /tmp/mb-cat.html; grep -q 'page-shell' /tmp/mb-cat.html
 curl -fsS --max-time 20 $c/product/modulnaya-tetrad-a5-s-nabornym-blokom-multibook-7-106603 -o /tmp/mb-prod.html; grep -q 'product-purchase' /tmp/mb-prod.html
