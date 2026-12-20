@@ -15,12 +15,13 @@ export function StoreFooter() {
           </p>
         </div>
         <nav aria-label="Меню в подвале">
+          <Link href="/corporate">Корпоративным клиентам</Link>
+          <Link href="/corporate#cover-studio">Примерить дизайн обложки</Link>
           <Link href="/catalog">Магазин</Link>
           <Link href="/constructor">Конструктор</Link>
           <Link href="/video">Как устроен блокнот</Link>
           <Link href="/delivery">Оплата и доставка</Link>
           <Link href="/returns">Обмен и возврат</Link>
-          <Link href="/corporate">Корпоративным</Link>
           <Link href="/account">Личный кабинет</Link>
         </nav>
         <div className="store-footer-contacts">

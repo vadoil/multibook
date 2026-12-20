@@ -10,9 +10,9 @@
   border-bottom: 1px solid var(--color-line);
 }
 .store-header-inner {
-  max-width: 1680px;
+  max-width: var(--site-width);
   margin-inline: auto;
-  padding: 0 3.8%;
+  padding: 0 var(--site-gutter);
   min-height: 96px;
   display: flex;
   align-items: center;
@@ -223,13 +223,13 @@
 .store-footer {
   margin-top: 80px;
   border-top: 1px solid var(--color-line);
-  padding: 0 3.8%;
+  padding: 0 var(--site-gutter);
   background: var(--color-paper);
   color: var(--color-ink);
   scroll-margin-top: 110px;
 }
 .store-footer-top {
-  max-width: 1552px;
+  max-width: calc(var(--site-width) - 2 * var(--site-gutter));
   margin: auto;
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
@@ -276,10 +276,10 @@
   font-variant-numeric: tabular-nums;
 }
 .store-footer-wordmark {
-  max-width: 1552px;
+  max-width: calc(var(--site-width) - 2 * var(--site-gutter));
   margin: 32px auto 12px;
   font-family: var(--font-display);
-  font-size: clamp(80px, 22vw, 350px);
+  font-size: clamp(80px, 20vw, 260px);
   font-weight: 400;
   letter-spacing: -0.065em;
   line-height: 0.95;
@@ -287,7 +287,7 @@
   overflow: hidden;
 }
 .store-footer-bottom {
-  max-width: 1552px;
+  max-width: calc(var(--site-width) - 2 * var(--site-gutter));
   margin: auto;
   border-top: 1px solid var(--color-line);
   padding: 16px 0;
@@ -437,12 +437,12 @@ body:has([data-admin-surface]) .store-main .font-display {
   opacity: 1;
 }
 
-/* Единая ширина страниц: совпадает с шапкой и главной (1680 − поля 3.8%). */
+/* Общая ограниченная ширина: страницы, шапка и подвал по одной сетке. */
 .page-shell {
   width: 100%;
-  max-width: 1680px;
+  max-width: var(--site-width);
   margin-inline: auto;
-  padding-inline: 3.8%;
+  padding-inline: var(--site-gutter);
 }
 @media (max-width: 760px) {
   .page-shell {

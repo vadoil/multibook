@@ -95,3 +95,4 @@
  .constructor-price > :is(button,a) { max-width: 106px; }
  .constructor-price-line { flex-wrap: wrap; gap: 0 6px; }
 }
+.constructor-page .constructor-cover-link{white-space:normal;max-width:100%;text-align:left}
