@@ -119,3 +119,17 @@
  .constructor-price > :is(button,a) { max-width: 106px; }
  .constructor-price-line { flex-wrap: wrap; gap: 0 6px; }
 }
+
+@media (max-width: 1023px) {
+ .constructor-mobile-price { display:flex; align-items:center; gap:10px; }
+ .constructor-mobile-price .constructor-price { flex:1; min-width:0; }
+ .constructor-return {
+   flex:none; display:flex; align-items:center; justify-content:center;
+   width:62px; height:48px; border:1px solid var(--color-line);
+   border-radius:8px; background:var(--color-card); color:var(--color-ink);
+   animation:constructor-appear .2s ease-out;
+ }
+ .constructor-return > div { width:37px; pointer-events:none; }
+ .constructor-return:active { background:var(--color-paper); }
+}
+@keyframes constructor-appear { from { opacity:0; transform:translateY(4px); } }
