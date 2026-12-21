@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import "./box-media.css";
+import { BoxModelViewer } from "./BoxModelViewer";
 
 type Audience = "advertiser" | "printer";
 const photos = [
@@ -37,14 +38,11 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
     document.getElementById("box-request-title")?.focus({ preventScroll: true });
   };
   return <div className="box-media">
-    <header className="box-header box-shell"><Link href="/box-media" className="box-brand"><BoxIcon /><span>Реклама<br />на коробках</span></Link><nav aria-label="Меню проекта"><a href="#box-how">Как работает</a><a href="#box-printers">Типографиям</a><button type="button" className="box-button" onClick={() => request("advertiser")}>Обсудить размещение</button></nav></header>
+    <header className="box-header box-shell"><Link href="/box-media" className="box-brand"><BoxIcon /><span>Вместе<br />с визитками</span></Link><nav aria-label="Меню проекта"><a href="#box-how">Как работает</a><a href="#box-printers">Типографиям</a><button type="button" className="box-button" onClick={() => request("advertiser")}>Обсудить размещение</button></nav></header>
     <div className="box-shell">
       <section className="box-hero" aria-labelledby="box-title">
-        <div className="box-hero-copy"><p className="box-kicker"><span />Печатный рекламный канал для B2B</p><h1 id="box-title">Ваша реклама.<br />Вместе<br /><span>с визитками.</span></h1><p className="box-lead">Компании забирают готовые визитки из типографии. Вместе с ними — коробку с вашим предложением.</p><div className="box-hero-actions"><button className="box-button" type="button" onClick={() => request("advertiser")}>Разместить рекламу <BoxIcon kind="arrow" /></button><a className="box-text-link" href="#box-how">Посмотреть, как это работает ↓</a></div><p className="box-small">Типография получает коробки бесплатно.<br />Рекламодатель размещает на них своё сообщение.</p></div>
-        <div className="box-hero-gallery" role="region" aria-label="Реальная рекламная коробка" aria-roledescription="карусель" onKeyDown={e => {if(e.key === "ArrowLeft" || e.key === "ArrowRight"){e.preventDefault();setPhoto(n => (n + (e.key === "ArrowRight" ? 1 : -1) + photos.length) % photos.length);}}}>
-          <button type="button" className="box-main-photo" aria-label={`Увеличить: ${photos[photo].title}`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><img id={photoId} key={photos[photo].src} src={photos[photo].src} width={960} height={1280} alt={photos[photo].alt} fetchPriority="high" /><span>Реальный образец носителя <span aria-hidden="true">↗</span></span></button>
-          <div className="box-photo-caption"><span aria-live="polite">{photos[photo].title}</span><div className="box-photo-thumbs">{photos.map((item, i) => <button key={item.src} type="button" aria-label={`Показать: ${item.title}`} aria-pressed={i === photo} aria-controls={photoId} onClick={() => setPhoto(i)}><img src={item.src} width={48} height={48} alt="" /></button>)}</div></div>
-        </div>
+        <div className="box-hero-copy"><p className="box-kicker"><span />Печатный рекламный канал для B2B</p><h1 id="box-title">Ваша реклама.<br />Вместе<br /><span>с визитками.</span></h1><p className="box-lead">Вашу рекламу увидят компании, которые забирают визитки в наших коробках у типографий-партнёров.</p><div className="box-hero-actions"><button className="box-button" type="button" onClick={() => request("advertiser")}>Разместить рекламу <BoxIcon kind="arrow" /></button><a className="box-text-link" href="#box-how">Посмотреть, как это работает ↓</a></div><p className="box-small">Типография получает коробки бесплатно.<br />Рекламодатель размещает на них своё сообщение.</p></div>
+        <div className="box-hero-gallery"><BoxModelViewer onShowPhotos={() => dialog.current?.showModal()} /></div>
       </section>
 
       <section id="box-how" className="box-section box-how" aria-labelledby="box-how-title"><div className="box-section-heading"><p className="box-kicker"><BoxIcon kind="arrow" />Путь вашей рекламы</p><h2 id="box-how-title">Из типографии —<br />прямо в компанию.</h2><p>Носитель становится упаковкой готового заказа. Для его распространения не нужна отдельная раздача листовок.</p></div><ol className="box-steps">
@@ -69,6 +67,6 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
     </div>
     <footer className="box-footer box-shell"><div><BoxIcon /><p>Реклама на коробках с визитками<br /><span>Проект типографии Артворк №381</span></p></div><nav aria-label="Ссылки проекта"><Link href="/">Мультибук</Link><Link href="/corporate">Корпоративные блокноты</Link><Link href="/privacy">Конфиденциальность</Link></nav></footer>
     <nav className="box-mobile-actions" aria-label="Быстрые действия"><button type="button" onClick={() => request("advertiser")}>Разместить рекламу</button><a href="#box-printers">Типографиям</a></nav>
-    <dialog ref={dialog} className="box-lightbox" aria-label="Фотография рекламной коробки"><button type="button" className="box-lightbox-close" onClick={() => dialog.current?.close()} aria-label="Закрыть фотографию коробки">Закрыть ×</button><img src={photos[photo].src} width={960} height={1280} alt={photos[photo].alt} /></dialog>
+    <dialog ref={dialog} className="box-lightbox" aria-label="Фотография рекламной коробки"><button type="button" className="box-lightbox-close" onClick={() => dialog.current?.close()} aria-label="Закрыть фотографию коробки">Закрыть ×</button><img id={photoId} src={photos[photo].src} width={960} height={1280} alt={photos[photo].alt} /><div className="box-photo-thumbs">{photos.map((item,i) => <button key={item.src} type="button" aria-label={`Показать: ${item.title}`} aria-pressed={i===photo} aria-controls={photoId} onClick={() => setPhoto(i)}><img src={item.src} width={48} height={48} alt="" /></button>)}</div></dialog>
   </div>;
 }

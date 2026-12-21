@@ -101,3 +101,10 @@ body {
   --color-media-line: #d3d0c8;
   --color-media-muted: #65616c;
 }
+
+@theme {
+  --color-media-stage: #eee8dd;
+  --color-media-board: #eadfd0;
+  --color-media-tray: #a30928;
+  --color-media-sleeve: #20282e;
+}

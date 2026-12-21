@@ -1,0 +1,137 @@
+{
+  "sleeve-top": {
+    "source": "/box-media/box-1.webp",
+    "sha256": "ace6b995b7d98b7542189951041e68246a76d636f6b654dc7f5f7052617ff710",
+    "corners": [
+      [
+        148,
+        610
+      ],
+      [
+        642,
+        629
+      ],
+      [
+        620,
+        809
+      ],
+      [
+        44,
+        799
+      ]
+    ],
+    "size": [
+      900,
+      570
+    ],
+    "file": "/box-media/textures/sleeve-top.webp"
+  },
+  "sleeve-front": {
+    "source": "/box-media/box-1.webp",
+    "sha256": "ace6b995b7d98b7542189951041e68246a76d636f6b654dc7f5f7052617ff710",
+    "corners": [
+      [
+        45,
+        802
+      ],
+      [
+        619,
+        813
+      ],
+      [
+        613,
+        1081
+      ],
+      [
+        83,
+        1053
+      ]
+    ],
+    "size": [
+      900,
+      420
+    ],
+    "file": "/box-media/textures/sleeve-front.webp"
+  },
+  "tray-front": {
+    "source": "/box-media/box-1.webp",
+    "sha256": "ace6b995b7d98b7542189951041e68246a76d636f6b654dc7f5f7052617ff710",
+    "corners": [
+      [
+        627,
+        839
+      ],
+      [
+        867,
+        843
+      ],
+      [
+        834,
+        1097
+      ],
+      [
+        621,
+        1082
+      ]
+    ],
+    "size": [
+      900,
+      420
+    ],
+    "file": "/box-media/textures/tray-front.webp"
+  },
+  "tray-end": {
+    "source": "/box-media/box-4.webp",
+    "sha256": "b5660398c8fb67d3eed925cffbb430889698c5722be75e90b7714b471419f574",
+    "corners": [
+      [
+        38,
+        640
+      ],
+      [
+        312,
+        706
+      ],
+      [
+        342,
+        940
+      ],
+      [
+        57,
+        859
+      ]
+    ],
+    "size": [
+      570,
+      420
+    ],
+    "file": "/box-media/textures/tray-end.webp"
+  },
+  "inside-message": {
+    "source": "/box-media/box-3.webp",
+    "sha256": "a1c69ad754714e1c00895ff3736cbb80c1715390cfea774a85f05b3d8bed687b",
+    "corners": [
+      [
+        562,
+        640
+      ],
+      [
+        930,
+        776
+      ],
+      [
+        890,
+        953
+      ],
+      [
+        517,
+        816
+      ]
+    ],
+    "size": [
+      900,
+      420
+    ],
+    "file": "/box-media/textures/inside-message.webp"
+  }
+}
