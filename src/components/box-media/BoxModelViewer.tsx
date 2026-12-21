@@ -1,67 +1,138 @@
 "use client";
-import { useId, useState, type CSSProperties } from "react";
-import { projectModelPoint, useModelView } from "../design/useModelView";
+import { useId, useState } from "react";
+import { useModelView } from "../design/useModelView";
+import { boxCamera } from "./boxCamera";
 import "./box-model.css";
 
-const INITIAL = { pitch: -24, yaw: -32, opening: .58 };
+const INITIAL = { pitch: -35, yaw: -28, opening: .68 };
 const zones = [
-  { title: "На футляре", text: "Ваш бренд и короткое предложение заметны на закрытой коробке.", pitch: -44, yaw: -24, opening: .35 },
-  { title: "На наружной стороне", text: "Компания получает свои визитки вместе с вашим рекламным сообщением.", pitch: -14, yaw: -12, opening: .6 },
-  { title: "Внутри коробки", text: "После открытия видны подробности предложения и призыв перейти по QR-коду или ссылке.", pitch: -42, yaw: -27, opening: .95 },
+  { title: "На футляре", text: "Логотип и графику видно ещё до того, как клиент откроет коробку.", pitch: -52, yaw: -19, opening: .2 },
+  { title: "Сбоку", text: "Короткую надпись можно прочитать, даже когда коробки стоят в ряд.", pitch: -14, yaw: -8, opening: .5 },
+  { title: "Внутри", text: "Здесь можно напечатать предложение, ссылку или QR-код для перехода на сайт.", pitch: -50, yaw: -24, opening: 1 },
 ];
+const presets = [[0, "Закрыть"], [.5, "Наполовину"], [1, "Выдвинуть"]] as const;
+
+// Example print artwork only. The sample mode uses the original photographic textures.
+function PrintMark() {
+  return (
+    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="5" aria-hidden="true">
+      {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x="10" y="23" width="80" height="54" rx="8" transform={`rotate(${i * 13 - 32} 50 50)`} />)}
+    </svg>
+  );
+}
 
 export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
   const { view, stage, size, dragging, handlers, update, animateTo, reset } = useModelView(INITIAL);
   const [zone, setZone] = useState(0);
+  const [sample, setSample] = useState(false);
   const id = useId();
   const offset = view.opening * 224;
-  const scale = Math.min(1.25, (size.width - 36) / (380 + offset * .85), (size.height - 70) / 290);
+  const camera = boxCamera(view, size.width, size.height, offset);
   const radians = Math.PI / 180;
   const frontVisible = Math.cos(view.yaw * radians) * Math.cos(view.pitch * radians) > .12;
   const positions = [
-    { point: [-90 - offset / 2, -74, -38] as [number, number, number], visible: view.pitch < -8 },
-    { point: [20 - offset / 2, 0, 98] as [number, number, number], visible: frontVisible },
-    { point: [90 + offset / 2, -34, -85] as [number, number, number], visible: frontVisible && view.pitch < -12 && view.opening > .44 },
+    { point: [-83 - offset / 2, -70, -44] as [number, number, number], visible: view.pitch < -8 },
+    { point: [98 - offset / 2, 0, 95] as [number, number, number], visible: frontVisible },
+    { point: [112 + offset / 2, -40, -87] as [number, number, number], visible: Math.abs(Math.sin(view.yaw * radians)) < .83 && frontVisible && view.pitch < -24 && view.opening > .44 },
   ];
-  const selectZone = (index: number) => { setZone(index); const z = zones[index]; animateTo({ pitch: z.pitch, yaw: z.yaw, opening: z.opening }); };
-  return <section className="box-model" aria-label="Интерактивная модель рекламной коробки">
-    <div className="box-model-heading"><span>Рассмотрите коробку со всех сторон</span><button type="button" onClick={reset} aria-label="Сбросить положение коробки">↺</button></div>
-    <div ref={stage} className="box-model-stage" tabIndex={0} role="group" aria-label="Объёмный макет коробки. Перетаскивайте мышью или используйте стрелки. Пробел открывает и закрывает лоток." {...handlers} data-dragging={dragging || undefined} data-opening={view.opening.toFixed(3)} data-yaw={view.yaw.toFixed(1)}>
-      <div className="box-model-ground" aria-hidden="true" />
-      <div className="box-model-world" aria-hidden="true" style={{ transform: `scale(${scale})` }}>
-        <div className="box-model-rotor" style={{ transform: `rotateX(${view.pitch}deg) rotateY(${view.yaw}deg)` }}>
-          <div className="box-model-assembly" style={{ transform: `translateX(${-offset / 2}px)` }}>
-            <div className="bm-tray" style={{ transform: `translate3d(${offset}px,3px,0)` }}>
-              <div className="bm-plane bm-tray-front" /><div className="bm-plane bm-tray-front-inner" />
-              <div className="bm-plane bm-tray-back" /><div className="bm-plane bm-tray-message" />
-              <div className="bm-plane bm-tray-left" /><div className="bm-plane bm-tray-left-inner" />
-              <div className="bm-plane bm-tray-right" /><div className="bm-plane bm-tray-right-inner" />
-              <div className="bm-plane bm-tray-bottom" /><div className="bm-plane bm-tray-floor" />
-              <div className="bm-card-stack"><span>Визитки<br />вашей компании</span></div>
-            </div>
-            <div className="bm-sleeve">
-              <div className="bm-plane bm-sleeve-top" /><div className="bm-plane bm-sleeve-top-inner" />
-              <div className="bm-plane bm-sleeve-front" /><div className="bm-plane bm-sleeve-front-inner" />
-              <div className="bm-plane bm-sleeve-back" /><div className="bm-plane bm-sleeve-back-inner" />
-              <div className="bm-plane bm-sleeve-bottom" /><div className="bm-plane bm-sleeve-bottom-inner" />
-              <div className="bm-plane bm-sleeve-rim bm-sleeve-rim-left" /><div className="bm-plane bm-sleeve-rim bm-sleeve-rim-right" />
+  const selectZone = (index: number) => {
+    setZone(index);
+    const { pitch, yaw, opening } = zones[index];
+    animateTo({ pitch, yaw, opening });
+  };
+  return <>
+    <section className="box-model" aria-label="Интерактивная модель рекламной коробки" data-print={sample ? "sample" : "concept"}>
+      <div className="box-model-heading">
+        <div className="box-model-print" role="group" aria-label="Оформление коробки">
+          <button type="button" aria-pressed={!sample} onClick={() => setSample(false)}>Макет</button>
+          <button type="button" aria-pressed={sample} onClick={() => setSample(true)}>Образец</button>
+        </div>
+        <button type="button" className="box-show-photos" onClick={onShowPhotos}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m5 20 9-9 7 7"/>
+          </svg>
+          Фото образца
+        </button>
+        <button type="button" className="box-reset" onClick={() => {setZone(0); reset();}} aria-label="Сбросить положение коробки">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 10a8 8 0 1 1 1 6M4 4v6h6" />
+          </svg>
+        </button>
+      </div>
+      <div ref={stage} className="box-model-stage" tabIndex={0} role="group"
+        aria-label="Объёмный макет коробки. Перетаскивайте мышью или используйте стрелки. Пробел открывает и закрывает лоток."
+        {...handlers} data-dragging={dragging || undefined} data-opening={view.opening.toFixed(3)} data-yaw={view.yaw.toFixed(1)}
+        onKeyDown={event => {
+          handlers.onKeyDown(event);
+          if (event.key === "Home" && event.defaultPrevented) setZone(0);
+        }}>
+        <div className="box-model-ground" aria-hidden="true" style={{ top: camera.shadowTop }} />
+        <div className="box-camera" aria-hidden="true" style={{ transform: `translate(${camera.x}px,${camera.y}px)` }}>
+          <div className="box-model-world" style={{ transform: `scale3d(${camera.scale},${camera.scale},${camera.scale})` }}>
+            <div className="box-model-rotor" style={{ transform: `rotateX(${view.pitch}deg) rotateY(${view.yaw}deg)` }}>
+              <div className="box-model-assembly" style={{ transform: `translateX(${-offset / 2}px)` }}>
+                <div className="bm-tray" style={{ transform: `translate3d(${offset}px,3px,0)` }}>
+                  <div className="bm-plane bm-tray-front">{!sample && <PrintMark />}</div><div className="bm-plane bm-tray-front-inner" />
+                  <div className="bm-plane bm-tray-back" /><div className="bm-plane bm-tray-message">{!sample && <span>Ваш сайт</span>}</div>
+                  <div className="bm-plane bm-tray-left" /><div className="bm-plane bm-tray-left-inner" />
+                  <div className="bm-plane bm-tray-right" /><div className="bm-plane bm-tray-right-inner" />
+                  <div className="bm-plane bm-tray-bottom" /><div className="bm-plane bm-tray-floor" />
+                  <div className="bm-card-stack"><span>Визитки<br />вашей компании</span><PrintMark /></div>
+                </div>
+                <div className="bm-sleeve">
+                  <div className="bm-plane bm-sleeve-top">{!sample && <PrintMark />}</div><div className="bm-plane bm-sleeve-top-inner" />
+                  <div className="bm-plane bm-sleeve-front">{!sample && <span>Ваш<br />бренд</span>}</div><div className="bm-plane bm-sleeve-front-inner" />
+                  <div className="bm-plane bm-sleeve-back" /><div className="bm-plane bm-sleeve-back-inner" />
+                  <div className="bm-plane bm-sleeve-bottom" /><div className="bm-plane bm-sleeve-bottom-inner" />
+                  <div className="bm-plane bm-sleeve-rim bm-sleeve-rim-left" /><div className="bm-plane bm-sleeve-rim bm-sleeve-rim-right" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
+        {positions.map(({ point, visible }, index) => {
+          const p = camera.marker(point);
+          if (!visible || p.left < 22 || p.left > size.width - 22 || p.top < 22 || p.top > size.height - 22) return null;
+          return (
+            <button key={index} type="button" className="box-model-hotspot" style={p}
+              aria-label={`Зона рекламы: ${zones[index].title}`} aria-pressed={zone === index} onClick={() => selectZone(index)}>
+              <span>{index + 1}</span>
+            </button>
+          );
+        })}
       </div>
-      {positions.map(({point, visible}, index) => {
-        const p = projectModelPoint(point, view.pitch, view.yaw, scale, size.width, size.height);
-        if (!visible || p.left < 18 || p.left > size.width - 18 || p.top < 20 || p.top > size.height - 20) return null;
-        return <button key={index} type="button" className="box-model-hotspot" style={p as CSSProperties} aria-label={`Зона рекламы: ${zones[index].title}`} aria-pressed={zone === index} onClick={() => setZone(index)}><span>{index + 1}</span></button>;
-      })}
-      <p className="box-model-hint">Потяните, чтобы повернуть · 360°</p>
+      <div className="box-model-controls">
+        <div className="box-model-caption">
+          <span>
+            <svg viewBox="0 0 28 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M17 15c7-.6 10-2.6 10-5s-6-5-13-5S1 7 1 10s5 5 11 5m-3-3 3 3-3 3"/>
+            </svg>
+            Потяните, чтобы повернуть
+          </span>
+          <label htmlFor={id}>Лоток <output htmlFor={id}>{Math.round(view.opening * 100)}%</output></label>
+        </div>
+        <input id={id} type="range" min={0} max={100} aria-label="Выдвинуть лоток"
+          value={Math.round(view.opening * 100)} onChange={event => update({ opening: Number(event.target.value) / 100 })} />
+        <div className="box-model-presets" role="group" aria-label="Положение лотка">
+          {presets.map(([value, label]) => (
+            <button key={label} type="button" onClick={() => animateTo({ ...view, opening: value })}
+              aria-pressed={Math.abs(view.opening - value) < .02}>{label}</button>
+          ))}
+        </div>
+      </div>
+    </section>
+    <div className="box-zone-strip">
+      <div className="box-model-zones" role="group" aria-label="Где будет ваша реклама">
+        {zones.map((item, index) => (
+          <button key={item.title} type="button" aria-pressed={zone === index}
+            aria-label={`${index + 1} ${item.title}`} onClick={() => selectZone(index)}>
+            <span className="box-zone-number">{index + 1}</span>
+            <span className="box-zone-label">{item.title}</span>
+            <span className="box-zone-text">{item.text}</span>
+          </button>
+        ))}
+      </div>
+      <p className="box-model-explanation" aria-live="polite">{zones[zone].text}</p>
     </div>
-    <div className="box-model-controls">
-      <label className="box-model-range" htmlFor={`${id}-opening`}><span>Выдвинуть лоток</span><output htmlFor={`${id}-opening`}>{Math.round(view.opening * 100)}%</output><input id={`${id}-opening`} type="range" min={0} max={100} value={Math.round(view.opening * 100)} onChange={event => update({ opening: Number(event.target.value) / 100 })} /></label>
-      <div className="box-model-presets" role="group" aria-label="Положение лотка">{[[0,"Закрыть"],[.5,"Наполовину"],[1,"Выдвинуть"]].map(([value,label]) => <button key={label} type="button" onClick={() => animateTo({ ...view, opening: Number(value) })} aria-pressed={Math.abs(view.opening - Number(value)) < .02}>{label}</button>)}</div>
-      <div className="box-model-zones" role="group" aria-label="Где будет ваша реклама">{zones.map((item,index) => <button key={item.title} type="button" aria-pressed={zone === index} onClick={() => selectZone(index)}><span>{index + 1}</span>{item.title}</button>)}</div>
-      <div className="box-model-explanation" aria-live="polite"><strong>{zones[zone].title}</strong><p>{zones[zone].text}</p></div>
-      <div className="box-model-foot"><span>Демонстрационный макет по фото образца</span><button type="button" onClick={onShowPhotos}>Фото образца ↗</button></div>
-    </div>
-  </section>;
+  </>;
 }
