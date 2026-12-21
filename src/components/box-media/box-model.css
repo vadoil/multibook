@@ -63,15 +63,7 @@
   font:650 49px/.92 var(--font-sans);
   letter-spacing:-.05em;
 }
-.box-model[data-print=concept] .bm-tray-message {
-  background:linear-gradient(var(--color-media-accent),var(--color-media-tray));
-  color:var(--color-media-white);
-  font-size:13px;
-  font-weight:550;
-  padding:13px 0 0 150px;
-  line-height:1.15;
-  text-align:left;
-}
+.box-model[data-print=concept] .bm-tray-message { background:linear-gradient(var(--color-media-accent),var(--color-media-tray)); }
 .box-model[data-print=concept] .bm-tray-front {
   background:linear-gradient(100deg,var(--color-media-tray),var(--color-media-vermilion));
   color:var(--color-media-white);

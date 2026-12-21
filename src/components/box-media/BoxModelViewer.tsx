@@ -1,10 +1,12 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { useModelView } from "../design/useModelView";
+import { FlyerEditor, useBoxFlyer } from "./BoxFlyer";
 import { boxCamera } from "./boxCamera";
 import "./box-model.css";
 
 const INITIAL = { pitch: -35, yaw: -28, opening: .68 };
+const FLYER_VIEW = { pitch: -64, yaw: -9, opening: 1 };
 const zones = [
   { title: "На футляре", text: "Логотип и графику видно ещё до того, как клиент откроет коробку.", pitch: -52, yaw: -19, opening: .2 },
   { title: "Сбоку", text: "Короткую надпись можно прочитать, даже когда коробки стоят в ряд.", pitch: -14, yaw: -8, opening: .5 },
@@ -22,11 +24,28 @@ function PrintMark() {
 }
 
 export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
-  const { view, stage, size, dragging, handlers, update, animateTo, reset } = useModelView(INITIAL);
+  const [sample, setSample] = useState(true);
   const [zone, setZone] = useState(0);
-  const [sample, setSample] = useState(false);
+  const { view, stage, size, dragging, handlers, animateTo, update, reset } = useModelView(sample ? INITIAL : FLYER_VIEW);
+  const flyer = useBoxFlyer();
   const id = useId();
-  const offset = view.opening * 224;
+
+  // On short phones the file picker can leave the artwork behind the fixed action bar.
+  useLayoutEffect(() => {
+    const model = stage.current;
+    if (sample || !model || !window.matchMedia("(max-width: 760px)").matches) return;
+    model.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [sample, flyer.artwork.src, stage]);
+
+  function selectMode(nextSample: boolean) {
+    if (sample === nextSample) return;
+    setSample(nextSample);
+    setZone(nextSample ? 0 : 2);
+    animateTo(nextSample ? INITIAL : FLYER_VIEW);
+  }
+
+  // Extend the tray further for the leaflet so that the sleeve clears the artwork.
+  const offset = view.opening * (sample ? 224 : 288);
   const camera = boxCamera(view, size.width, size.height, offset);
   const radians = Math.PI / 180;
   const frontVisible = Math.cos(view.yaw * radians) * Math.cos(view.pitch * radians) > .12;
@@ -35,17 +54,20 @@ export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
     { point: [98 - offset / 2, 0, 95] as [number, number, number], visible: frontVisible },
     { point: [112 + offset / 2, -40, -87] as [number, number, number], visible: Math.abs(Math.sin(view.yaw * radians)) < .83 && frontVisible && view.pitch < -24 && view.opening > .44 },
   ];
+  const zoneText = (index: number) => !sample && index === 2
+    ? "Рекламная листовка лежит поверх визиток. При открытии коробки клиент увидит её первой."
+    : zones[index].text;
   const selectZone = (index: number) => {
     setZone(index);
-    const { pitch, yaw, opening } = zones[index];
+    const { pitch, yaw, opening } = !sample && index === 2 ? FLYER_VIEW : zones[index];
     animateTo({ pitch, yaw, opening });
   };
   return <>
     <section className="box-model" aria-label="Интерактивная модель рекламной коробки" data-print={sample ? "sample" : "concept"}>
       <div className="box-model-heading">
         <div className="box-model-print" role="group" aria-label="Оформление коробки">
-          <button type="button" aria-pressed={!sample} onClick={() => setSample(false)}>Макет</button>
-          <button type="button" aria-pressed={sample} onClick={() => setSample(true)}>Образец</button>
+          <button type="button" aria-pressed={sample} onClick={() => selectMode(true)}>Образец</button>
+          <button type="button" aria-pressed={!sample} onClick={() => selectMode(false)}>Макет</button>
         </div>
         <button type="button" className="box-show-photos" onClick={onShowPhotos}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -53,18 +75,19 @@ export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
           </svg>
           Фото образца
         </button>
-        <button type="button" className="box-reset" onClick={() => {setZone(0); reset();}} aria-label="Сбросить положение коробки">
+        <button type="button" className="box-reset" onClick={() => { setZone(sample ? 0 : 2); reset(); }} aria-label="Сбросить положение коробки">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 10a8 8 0 1 1 1 6M4 4v6h6" />
           </svg>
         </button>
       </div>
+      {!sample && <FlyerEditor flyer={flyer} onPreview={() => selectZone(2)} />}
       <div ref={stage} className="box-model-stage" tabIndex={0} role="group"
         aria-label="Объёмный макет коробки. Перетаскивайте мышью или используйте стрелки. Пробел открывает и закрывает лоток."
         {...handlers} data-dragging={dragging || undefined} data-opening={view.opening.toFixed(3)} data-yaw={view.yaw.toFixed(1)}
         onKeyDown={event => {
           handlers.onKeyDown(event);
-          if (event.key === "Home" && event.defaultPrevented) setZone(0);
+          if (event.key === "Home" && event.defaultPrevented) setZone(sample ? 0 : 2);
         }}>
         <div className="box-model-ground" aria-hidden="true" style={{ top: camera.shadowTop }} />
         <div className="box-camera" aria-hidden="true" style={{ transform: `translate(${camera.x}px,${camera.y}px)` }}>
@@ -73,11 +96,15 @@ export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
               <div className="box-model-assembly" style={{ transform: `translateX(${-offset / 2}px)` }}>
                 <div className="bm-tray" style={{ transform: `translate3d(${offset}px,3px,0)` }}>
                   <div className="bm-plane bm-tray-front">{!sample && <PrintMark />}</div><div className="bm-plane bm-tray-front-inner" />
-                  <div className="bm-plane bm-tray-back" /><div className="bm-plane bm-tray-message">{!sample && <span>Ваш сайт</span>}</div>
+                  <div className="bm-plane bm-tray-back" /><div className="bm-plane bm-tray-message" />
                   <div className="bm-plane bm-tray-left" /><div className="bm-plane bm-tray-left-inner" />
                   <div className="bm-plane bm-tray-right" /><div className="bm-plane bm-tray-right-inner" />
                   <div className="bm-plane bm-tray-bottom" /><div className="bm-plane bm-tray-floor" />
-                  <div className="bm-card-stack"><span>Визитки<br />вашей компании</span><PrintMark /></div>
+                  <div className="bm-card-stack">
+                    {sample ? <><span>Визитки<br />вашей компании</span><PrintMark /></> : (
+                      <img className="bm-flyer" src={flyer.artwork.src} alt="" style={{ objectFit: flyer.artwork.fit }} />
+                    )}
+                  </div>
                 </div>
                 <div className="bm-sleeve">
                   <div className="bm-plane bm-sleeve-top">{!sample && <PrintMark />}</div><div className="bm-plane bm-sleeve-top-inner" />
@@ -128,11 +155,11 @@ export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
             aria-label={`${index + 1} ${item.title}`} onClick={() => selectZone(index)}>
             <span className="box-zone-number">{index + 1}</span>
             <span className="box-zone-label">{item.title}</span>
-            <span className="box-zone-text">{item.text}</span>
+            <span className="box-zone-text">{zoneText(index)}</span>
           </button>
         ))}
       </div>
-      <p className="box-model-explanation" aria-live="polite">{zones[zone].text}</p>
+      <p className="box-model-explanation" aria-live="polite">{zoneText(zone)}</p>
     </div>
   </>;
 }
