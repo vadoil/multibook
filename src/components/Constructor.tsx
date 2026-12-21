@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useMemo, useState } from "react";
 import { cart, useCart } from "@/lib/cart";
 import { FORMATS, type FormatKey } from "@/lib/formats";
 import { formatPrice } from "@/lib/money";
-import { NotebookPreview, type NotebookLook, type Ruling } from "./NotebookPreview";
+import { type NotebookLook, type Ruling } from "./NotebookPreview";
+import { NotebookModelViewer } from "./constructor/NotebookModelViewer";
 import { PageSwatch } from "./Swatches";
 import { CategoryTabIcon, StoreTabButton, StoreTabLink } from "./store/StoreTab";
 import discPhotos from "./constructor/disc-photos.json";
@@ -330,23 +331,14 @@ export function Constructor({
   );
 
   return (
-    <div className="constructor-builder mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="constructor-builder mt-8 grid gap-10">
       <div data-constructor-purchase className="constructor-mobile-price lg:hidden">{purchase}</div>
       {/* Превью: на телефоне сверху, на десктопе — липкая колонка справа. */}
       <aside className="constructor-preview lg:order-2">
         <div ref={priceRef} className="constructor-desktop-price hidden lg:block">{purchase}</div>
         <div className="constructor-scroll">
         <div className="constructor-stage">
-          <div className="flex items-center justify-between gap-2">
-            <div className="store-tabs-row" role="group" aria-label="Вид">
-              {(["closed", "back", "open"] as const).map((v) => (
-                <StoreTabButton key={v} onClick={() => setView(v)} aria-pressed={view === v} className="store-tab-compact">
-                  {v === "closed" ? "Спереди" : v === "back" ? "Сзади" : "Страница"}
-                </StoreTabButton>
-              ))}
-            </div>
-          </div>
-          <NotebookPreview look={look} view={view} label={`${view === "open" ? "Страница" : view === "back" ? "Задняя обложка" : "Передняя обложка"}: ${F.label}`} className="constructor-main-book mx-auto mt-2 sm:max-w-[320px] lg:max-w-none" />
+          <NotebookModelViewer look={look} face={view} onFaceChange={setView} blocks={chosen} spareBlocks={!parts} label={F.label} />
           <p className="text-center text-sm text-muted">
             {F.label} · {F.size}
           </p>
