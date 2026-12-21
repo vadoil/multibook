@@ -11,6 +11,7 @@
 .store-body:has(.page-shell):not(:has([data-admin-surface])) .store-navigation .store-tab[aria-current] {
   background: var(--color-press);
   color: var(--color-paper);
+  box-shadow: none;
 }
 .page-shell.edition {
   padding-block: clamp(14px, 1.6vw, 26px) var(--edition-space);
@@ -29,15 +30,14 @@
   line-height: 1.55;
 }
 .edition .home-shop {
-  padding: var(--edition-space) 0;
+  padding: clamp(26px, 3.2vw, 48px) 0 var(--edition-space);
 }
 .edition .home-shop .shop-product-card {
   background: transparent;
   padding: 0;
 }
 .edition .home-shop .shop-product-card:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--color-accent);
 }
 .corporate-page .gift-brief h2 {
   margin: 0.45em 0;

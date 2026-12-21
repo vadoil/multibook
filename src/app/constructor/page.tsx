@@ -141,33 +141,31 @@ export default async function ConstructorPage({ searchParams }: { searchParams: 
   const available = FORMAT_KEYS.filter((k) => k === f || covers(k).length > 0);
 
   return (
-    <div className="constructor-page page-shell pt-6 sm:pt-8"><Breadcrumbs items={[{ label: "Конструктор" }]} />
-      <p className="text-sm uppercase tracking-[0.18em] text-muted">Конструктор</p>
-      <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">Соберите свой блокнот</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        Обложки, блоки листов и диски — ваш блокнот по частям. Превью и стоимость меняются сразу.
-      </p>
-
-      <nav aria-label="Формат" className="mt-6 grid grid-cols-3 gap-2 sm:flex">
-        {available.map((k) => {
-          const F = FORMATS[k];
-          const on = k === f;
-          return (
-            <StoreTabLink
-              key={k}
-              href={`/constructor?f=${k}`}
-              aria-current={on ? "page" : undefined}
-              className="constructor-format-tab"
-            >
-              <Silhouette w={F.w} h={F.h} on={on} />
-              <span>
-                <span className="block text-sm font-semibold sm:text-base">{F.label}</span>
-                <span className="block text-xs text-muted">{F.size}</span>
-              </span>
-            </StoreTabLink>
-          );
-        })}
-      </nav>
+    <div className="constructor-page page-shell">
+      <Breadcrumbs items={[{ label: "Конструктор" }]} />
+      <div className="constructor-heading">
+        <h1>Соберите блокнот</h1>
+        <nav aria-label="Формат" className="grid grid-cols-3 gap-2 sm:flex">
+          {available.map((k) => {
+            const F = FORMATS[k];
+            const on = k === f;
+            return (
+              <StoreTabLink
+                key={k}
+                href={`/constructor?f=${k}`}
+                aria-current={on ? "page" : undefined}
+                className="constructor-format-tab"
+              >
+                <Silhouette w={F.w} h={F.h} on={on} />
+                <span>
+                  <span className="block text-sm font-semibold sm:text-base">{F.label}</span>
+                  <span className="block text-xs text-muted">{F.size}</span>
+                </span>
+              </StoreTabLink>
+            );
+          })}
+        </nav>
+      </div>
 
       <Constructor key={f} format={f} {...o} accessories={accessories} initial={initial(f, sp, o)} />
     </div>

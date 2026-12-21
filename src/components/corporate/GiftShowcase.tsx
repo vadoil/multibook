@@ -27,12 +27,11 @@ export function CorporateHero() {
       <div className="corporate-hero-copy">
         <p className="corporate-maker"><StoreNavIcon kind="gift" />Своя типография Артворк №381</p>
         <h1 id="corporate-title">Блокноты<br />с вашим брендом</h1>
-        <p>Для команды, партнёров и событий. Фирменная обложка, свои страницы и упаковка — напечатаем и соберём ваш тираж.</p>
+        <p>Нанесём логотип на обложку, напечатаем программу конференции или рабочие листы для команды. Соберём и упакуем тираж.</p>
         <div className="corporate-hero-actions">
           <Link className="gift-action" href="#brief">Рассчитать тираж</Link>
           <Link className="corporate-text-link" href="#portfolio">Смотреть работы <span aria-hidden="true">↓</span></Link>
         </div>
-        <p className="corporate-maker-note">От идеи на бумаге до готового подарка.</p>
       </div>
       <div className="corporate-hero-gallery" role="region" aria-label="Примеры корпоративных блокнотов" aria-roledescription="карусель" onKeyDown={event => {
         if(event.key === "ArrowLeft" || event.key === "ArrowRight") {event.preventDefault();move(event.key === "ArrowRight" ? 1 : -1);}

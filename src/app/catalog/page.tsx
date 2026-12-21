@@ -82,13 +82,15 @@ export default async function CatalogPage({
   };
 
   return (
-    <div className="catalog-page page-shell pt-8"><Breadcrumbs items={type ? [{ label: "Каталог", href: "/catalog" }, { label: typeLabel(type) }] : [{ label: "Каталог" }]} />
-      <h1 className="font-display text-4xl font-bold sm:text-5xl">{type ? TYPE_LABELS.find((t) => t.type === type)!.label : "Каталог"}</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        Готовые тетради и блокноты — или части, чтобы собрать свой: обложки, блоки листов и диски совместимы между собой в формате А5.
-      </p>
+    <div className="catalog-page page-shell pt-4"><Breadcrumbs items={type ? [{ label: "Каталог", href: "/catalog" }, { label: typeLabel(type) }] : [{ label: "Каталог" }]} />
+      <div className="catalog-heading">
+        <h1>{type ? TYPE_LABELS.find((t) => t.type === type)!.label : "Каталог"}</h1>
+        <span aria-live="polite">
+          {all.length} {plural(all.length, ["товар", "товара", "товаров"])}
+        </span>
+      </div>
 
-      <nav aria-label="Категории" className="catalog-categories mt-8 flex gap-2 overflow-x-auto pb-2">
+      <nav aria-label="Категории" className="catalog-categories mt-4 flex gap-2 overflow-x-auto pb-2">
         <Link
           href={href({ type: undefined })}
           aria-current={!type ? "page" : undefined}
@@ -108,56 +110,75 @@ export default async function CatalogPage({
         ))}
       </nav>
 
-      <section className="catalog-filter-panel" aria-label="Фильтры товаров">
-        {formats.length > 0 && <div className="catalog-filter-group">
-          <span className="catalog-filter-label"><StoreNavIcon kind="shop" />Формат</span>
-          <nav className="catalog-filter-options" aria-label="Формат">
-            <Link className="store-tab store-tab-compact" href={href({format:undefined})} aria-current={!format ? "true" : undefined}>Все форматы</Link>
-            {formats.map((f)=><Link className="store-tab store-tab-compact" key={f} href={href({format:f})} aria-current={format===f ? "true" : undefined}>{formatLabel(f)}<small>{collection.filter((p)=>p.attrs.format===f).length}</small></Link>)}
+      <section className="catalog-toolbar" aria-label="Фильтры товаров">
+        <details className="catalog-filters" name="catalog-tools" key={type ?? "all"}>
+          <summary className="store-tab store-tab-compact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+            </svg>
+            Фильтры
+            {(format || ruling || material || available) && <b>{[format, ruling, material, available].filter(Boolean).length}</b>}
+          </summary>
+          <div className="catalog-filter-panel">
+            {formats.length > 0 && <div className="catalog-filter-group">
+              <span className="catalog-filter-label"><StoreNavIcon kind="shop" />Формат</span>
+              <nav className="catalog-filter-options" aria-label="Формат">
+                <Link className="store-tab store-tab-compact" href={href({format:undefined})} aria-current={!format ? "true" : undefined}>Все форматы</Link>
+                {formats.map((f)=><Link className="store-tab store-tab-compact" key={f} href={href({format:f})} aria-current={format===f ? "true" : undefined}>{formatLabel(f)}<small>{collection.filter((p)=>p.attrs.format===f).length}</small></Link>)}
+              </nav>
+            </div>}
+            {rulings.length > 0 && <div className="catalog-filter-group">
+              <span className="catalog-filter-label"><StoreNavIcon kind="binding" />Линовка</span>
+              <nav className="catalog-filter-options" aria-label="Линовка">
+                <Link className="store-tab store-tab-compact" href={href({ruling:undefined})} aria-current={!ruling ? "true" : undefined}>Любая</Link>
+                {rulings.map((r)=><Link className="store-tab store-tab-compact" key={r.value} href={href({ruling:r.value})} aria-current={ruling===r.value ? "true" : undefined}>{r.label}</Link>)}
+              </nav>
+            </div>}
+            <div className="catalog-filter-extra">
+              {materials.length > 0 && <details className="catalog-material" key={`${type ?? "all"}-${material ?? "all"}`}>
+                <summary className="store-tab store-tab-compact">{material ?? "Материал"}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg></summary>
+                <nav className="catalog-material-options" aria-label="Материал">
+                  <Link className="store-tab store-tab-compact" href={href({material:undefined})} aria-current={!material ? "true" : undefined}>Любой материал</Link>
+                  {materials.map((m)=><Link className="store-tab store-tab-compact" key={m} href={href({material:m})} aria-current={material===m ? "true" : undefined}>{m}</Link>)}
+                </nav>
+              </details>}
+              <Link className="store-tab store-tab-compact" href={href({available:available ? undefined : "1"})} aria-current={available ? "true" : undefined} aria-label={available ? "Показать товары с любым наличием" : "Показать только товары в наличии"}>Только в наличии</Link>
+              {(format || ruling || material || available) && <Link className="store-tab store-tab-compact catalog-filter-reset" href={href({format:undefined,ruling:undefined,material:undefined,available:undefined})}>Сбросить фильтры</Link>}
+            </div>
+          </div>
+        </details>
+        <details className="catalog-order" name="catalog-tools" key={sort}>
+          <summary className="store-tab store-tab-compact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/>
+            </svg>
+            {SORTS.find(s => s.v === sort)?.label}
+          </summary>
+          <nav className="catalog-sorts" aria-label="Сортировка">
+            {SORTS.map((s) => (
+              <Link
+                key={s.v}
+                href={href({ sort: s.v })}
+                aria-current={sort === s.v ? "true" : undefined}
+                className="store-tab store-tab-compact"
+              >
+                {s.label}
+              </Link>
+            ))}
           </nav>
-        </div>}
-        {rulings.length > 0 && <div className="catalog-filter-group">
-          <span className="catalog-filter-label"><StoreNavIcon kind="binding" />Линовка</span>
-          <nav className="catalog-filter-options" aria-label="Линовка">
-            <Link className="store-tab store-tab-compact" href={href({ruling:undefined})} aria-current={!ruling ? "true" : undefined}>Любая</Link>
-            {rulings.map((r)=><Link className="store-tab store-tab-compact" key={r.value} href={href({ruling:r.value})} aria-current={ruling===r.value ? "true" : undefined}>{r.label}</Link>)}
-          </nav>
-        </div>}
-        <div className="catalog-filter-extra">
-          {materials.length > 0 && <details className="catalog-material" key={`${type ?? "all"}-${material ?? "all"}`}>
-            <summary className="store-tab store-tab-compact">{material ?? "Материал"}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg></summary>
-            <nav className="catalog-material-options" aria-label="Материал">
-              <Link className="store-tab store-tab-compact" href={href({material:undefined})} aria-current={!material ? "true" : undefined}>Любой материал</Link>
-              {materials.map((m)=><Link className="store-tab store-tab-compact" key={m} href={href({material:m})} aria-current={material===m ? "true" : undefined}>{m}</Link>)}
-            </nav>
-          </details>}
-          <Link className="store-tab store-tab-compact" href={href({available:available ? undefined : "1"})} aria-current={available ? "true" : undefined} aria-label={available ? "Показать товары с любым наличием" : "Показать только товары в наличии"}>Только в наличии</Link>
-          {(format || ruling || material || available) && <Link className="store-tab store-tab-compact catalog-filter-reset" href={href({format:undefined,ruling:undefined,material:undefined,available:undefined})}>Сбросить фильтры</Link>}
+        </details>
+        <div className="catalog-selected" role="group" aria-label="Выбранные фильтры">
+          {format && <Link aria-label={`Убрать формат ${formatLabel(format)}`} href={href({format:undefined})}>{formatLabel(format)} <span aria-hidden>×</span></Link>}
+          {ruling && <Link aria-label={`Убрать линовку «${rulings.find(r => r.value === ruling)?.label}»`} href={href({ruling:undefined})}>{rulings.find(r => r.value === ruling)?.label} <span aria-hidden>×</span></Link>}
+          {material && <Link aria-label={`Убрать материал «${material}»`} href={href({material:undefined})}>{material} <span aria-hidden>×</span></Link>}
+          {available && <Link aria-label="Убрать фильтр по наличию" href={href({available:undefined})}>В наличии <span aria-hidden>×</span></Link>}
         </div>
       </section>
-
-      <div className="catalog-toolbar mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-muted" aria-live="polite">
-          Найдено: {all.length} {plural(all.length, ["товар", "товара", "товаров"])}
-        </span>
-        <div className="catalog-sorts flex flex-wrap gap-1">
-          {SORTS.map((s) => (
-            <Link
-              key={s.v}
-              href={href({ sort: s.v })}
-              aria-current={sort === s.v ? "true" : undefined}
-              className="store-tab store-tab-compact"
-            >
-              {s.label}
-            </Link>
-          ))}
-        </div>
-      </div>
 
       {type === "Диски" ? (
         <DiscCatalog products={items} d={sp.d} m={sp.m} />
       ) : items.length ? (
-        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+        <div className="catalog-grid grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
           {items.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
