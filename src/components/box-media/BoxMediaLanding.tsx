@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import "./box-media.css";
+import { BoxPoster } from "./BoxPoster";
 import { BoxModelViewer } from "./BoxModelViewer";
 
 type Audience = "advertiser" | "printer";
@@ -23,7 +24,7 @@ function BoxIcon({ kind = "box" }: { kind?: "box" | "print" | "business" | "qr" 
   </svg>;
 }
 
-export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; phone: string; phoneHref: string }) {
+export function BoxMediaLanding({ email, phone, phoneHref, poster = false }: { email: string; phone: string; phoneHref: string; poster?: boolean }) {
   const [photo, setPhoto] = useState(0);
   const [audience, setAudience] = useState<Audience>("advertiser");
   const [letter, setLetter] = useState("");
@@ -37,8 +38,11 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
     document.getElementById("box-request")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     document.getElementById("box-request-title")?.focus({ preventScroll: true });
   };
-  return <div className="box-media">
-    <header className="box-header box-shell">
+  return <div className={poster ? "box-media box-poster" : "box-media"}>
+    {poster ? (
+      <BoxPoster phone={phone} phoneHref={phoneHref} onRequest={() => request("advertiser")}
+        onPhoto={() => { setPhoto(0); dialog.current?.showModal(); }} />
+    ) : <header className="box-header box-shell">
       <Link href="/box-media" className="box-brand">
         <svg viewBox="0 0 52 48" fill="none" aria-hidden="true">
           <path fill="currentColor" d="M1 12 20 2l23 11-19 10zM1 15l21 10v19L1 34z" />
@@ -50,12 +54,24 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
       <nav aria-label="Меню проекта">
         <a href="#box-how">Как это работает</a>
         <a href="#box-printers">Типографиям</a>
+        <Link className="box-version" href="/box-media/2">Вариант 02 ↗</Link>
         <a className="box-header-contact" href="#box-request">Связаться <span aria-hidden>↗</span></a>
       </nav>
-    </header>
+    </header>}
     <div className="box-shell">
-      <section className="box-hero" aria-labelledby="box-title">
-        <div className="box-hero-copy">
+      <section className="box-hero" aria-labelledby={poster ? "box-how-title" : "box-title"}>
+        <BoxModelViewer poster={poster} onShowPhotos={() => dialog.current?.showModal()}>
+        {poster ? (
+          <div className="poster-process" id="box-how">
+            <h2 id="box-how-title">Как это<br />работает</h2>
+            <ol>
+              <li>Вы присылаете идею или макет. Вместе выбираем города и тираж.</li>
+              <li>Мы печатаем коробки и бесплатно передаём их типографиям.</li>
+              <li>Компания заказывает визитки и получает их в коробке с вашей рекламой.</li>
+            </ol>
+            <button type="button" className="box-button" onClick={() => request("advertiser")}>Обсудить тираж <BoxIcon kind="arrow" /></button>
+          </div>
+        ) : <div className="box-hero-copy">
           <h1 id="box-title">Ваша реклама<br />на коробках<br />для визиток</h1>
           <p className="box-lead">
             Компании заказывают визитки в типографии и получают их в коробке с вашим предложением.
@@ -69,10 +85,11 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
               <span>У вас типография?<br /><strong>Получить коробки бесплатно</strong></span>
             </a>
           </div>
-        </div>
-        <BoxModelViewer onShowPhotos={() => dialog.current?.showModal()} />
+        </div>}
+        </BoxModelViewer>
       </section>
 
+      {!poster && <>
       <section id="box-how" className="box-section box-how" aria-labelledby="box-how-title"><div className="box-section-heading"><p className="box-kicker"><BoxIcon kind="arrow" />Путь вашей рекламы</p><h2 id="box-how-title">Как реклама попадает<br />в компанию</h2><p>Вы выбираете, что рассказать о своём бизнесе. Мы печатаем коробки и передаём их типографиям, которые выдают в них визитки.</p></div><ol className="box-steps">
         <li><BoxIcon kind="qr" /><div><span className="box-step-number">01</span><h3>Готовим ваше сообщение</h3><p>Вы присылаете макет или идею. Вместе выбираем города, тираж и ссылку для QR-кода.</p></div></li>
         <li><BoxIcon kind="print" /><div><span className="box-step-number">02</span><h3>Передаём коробки типографиям</h3><p>Печатаем согласованный тираж и бесплатно передаём коробки типографиям-партнёрам.</p></div></li>
@@ -81,7 +98,8 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
 
       <section className="box-section box-message" aria-labelledby="box-message-title"><figure><img src="/box-media/studio/box-4.webp" width={1086} height={1448} loading="lazy" alt="Наружный футляр и красная внутренняя часть коробки с напечатанной рекламой на белом фоне" /><figcaption>Образец носителя. Фон фотографии обработан. Ваше оформление согласуем отдельно.</figcaption></figure><div><p className="box-kicker"><BoxIcon />Образец из типографии</p><h2 id="box-message-title">Что напечатать<br />на коробке</h2><dl><div><dt><BoxIcon />Наружный футляр</dt><dd>Бренд, изображение и короткое предложение, которое видно на закрытой коробке.</dd></div><div><dt><BoxIcon kind="print" />Внутренняя часть</dt><dd>Подробности и призыв к действию — на поверхностях, которые открываются вместе с коробкой.</dd></div><div><dt><BoxIcon kind="qr" />QR-код или ссылка</dt><dd>Переход на страницу вашей кампании. Отдельная ссылка помогает учитывать отклик в вашей аналитике.</dd></div></dl></div></section>
 
-      <section id="box-printers" className="box-printers" aria-labelledby="box-printers-title"><div><p className="box-kicker"><BoxIcon kind="print" />Типографиям-партнёрам</p><h2 id="box-printers-title">Бесплатные коробки<br />для типографий</h2><p>Вы получаете коробки с готовой рекламой. Вам остаётся уложить в них визитки и передать заказ клиенту.</p><ul><li><BoxIcon kind="check" />Согласуем потребность и партию</li><li><BoxIcon kind="check" />Обсудим передачу коробок в вашем городе</li><li><BoxIcon kind="check" />Вы упаковываете в них заказы на визитки</li></ul><button type="button" className="box-button box-button-light" onClick={() => request("printer")}>Получить бесплатные коробки <BoxIcon kind="arrow" /></button></div><img src="/box-media/studio/box-2.webp" width={1086} height={1448} loading="lazy" alt="Две части коробки для упаковки готовых визиток на белом фоне" /></section>
+      </>}
+      <section id="box-printers" className="box-printers" aria-labelledby="box-printers-title"><div><p className="box-kicker"><BoxIcon kind="print" />Типографиям-партнёрам</p><h2 id="box-printers-title">Бесплатные коробки<br />для типографий</h2><p>Вы получаете коробки с готовой рекламой. Вам остаётся уложить в них визитки и передать заказ клиенту.</p><ul><li><BoxIcon kind="check" />Согласуем потребность и партию</li><li><BoxIcon kind="check" />Обсудим передачу коробок в вашем городе</li><li><BoxIcon kind="check" />Вы упаковываете в них заказы на визитки</li></ul><button type="button" className="box-button box-button-light" onClick={() => request("printer")}>Получить бесплатные коробки <BoxIcon kind="arrow" /></button></div><img src={poster ? "/box-media/studio/box-4.webp" : "/box-media/studio/box-2.webp"} width={1086} height={1448} loading="lazy" alt="Две части коробки для упаковки готовых визиток на белом фоне" /></section>
 
       <section className="box-section box-faq" aria-labelledby="box-faq-title"><div><p className="box-kicker"><BoxIcon kind="business" />До старта кампании</p><h2 id="box-faq-title">Что обсудим<br />перед запуском</h2></div><div><details><summary>Сколько стоит размещение?<span aria-hidden="true">+</span></summary><p>Стоимость рассчитаем под задачу после согласования партии, оформления и географии. Укажите города и примерный тираж в заявке.</p></details><details><summary>Можно выбрать города?<span aria-hidden="true">+</span></summary><p>Укажите интересующие города. Возможность размещения и объём согласуем в предложении.</p></details><details><summary>Как учитывать отклик?<span aria-hidden="true">+</span></summary><p>Используйте отдельный QR-код или ссылку для этой кампании. Переходы можно учитывать в аналитике вашего сайта.</p></details></div></section>
 
@@ -93,7 +111,7 @@ export function BoxMediaLanding({ email, phone, phoneHref }: { email: string; ph
         </form>
       </section>
     </div>
-    <footer className="box-footer box-shell"><div><BoxIcon /><p>Реклама на коробках с визитками<br /><span>Проект типографии Артворк №381</span></p></div><nav aria-label="Ссылки проекта"><Link href="/">Мультибук</Link><Link href="/corporate">Корпоративные блокноты</Link><Link href="/privacy">Конфиденциальность</Link></nav></footer>
+    <footer className="box-footer box-shell"><div><BoxIcon /><p>Реклама на коробках с визитками<br /><span>Проект типографии Артворк №381</span></p></div><nav aria-label="Ссылки проекта"><Link href={poster ? "/box-media" : "/box-media/2"}>Вариант {poster ? "01" : "02"}</Link><Link href="/">Мультибук</Link><Link href="/corporate">Корпоративные блокноты</Link><Link href="/privacy">Конфиденциальность</Link></nav></footer>
     <nav className="box-mobile-actions" aria-label="Быстрые действия"><button type="button" onClick={() => request("advertiser")}>Разместить рекламу</button><a href="#box-printers">Типографиям</a></nav>
     <dialog ref={dialog} className="box-lightbox" aria-label="Фотография рекламной коробки"><button type="button" className="box-lightbox-close" onClick={() => dialog.current?.close()} aria-label="Закрыть фотографию коробки">Закрыть ×</button><img id={photoId} src={photos[photo].src} width={960} height={1280} alt={photos[photo].alt} /><div className="box-photo-thumbs">{photos.map((item,i) => <button key={item.src} type="button" aria-label={`Показать: ${item.title}`} aria-pressed={i===photo} aria-controls={photoId} onClick={() => setPhoto(i)}><img src={item.src} width={48} height={48} alt="" /></button>)}</div></dialog>
   </div>;

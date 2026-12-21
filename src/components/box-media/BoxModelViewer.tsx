@@ -1,7 +1,8 @@
 "use client";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useModelView } from "../design/useModelView";
 import { FlyerEditor, useBoxFlyer } from "./BoxFlyer";
+import { BoxParts } from "./BoxPoster";
 import { boxCamera } from "./boxCamera";
 import "./box-model.css";
 
@@ -23,7 +24,12 @@ function PrintMark() {
   );
 }
 
-export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
+export function BoxModelViewer({ onShowPhotos, children, poster }: {
+  onShowPhotos: () => void;
+  children: ReactNode;
+  poster?: boolean;
+}) {
+  const panel = useRef<HTMLElement>(null);
   const [sample, setSample] = useState(true);
   const [zone, setZone] = useState(0);
   const { view, stage, size, dragging, handlers, animateTo, update, reset } = useModelView(sample ? INITIAL : FLYER_VIEW);
@@ -55,15 +61,28 @@ export function BoxModelViewer({ onShowPhotos }: { onShowPhotos: () => void }) {
     { point: [112 + offset / 2, -40, -87] as [number, number, number], visible: Math.abs(Math.sin(view.yaw * radians)) < .83 && frontVisible && view.pitch < -24 && view.opening > .44 },
   ];
   const zoneText = (index: number) => !sample && index === 2
-    ? "Рекламная листовка лежит поверх визиток. При открытии коробки клиент увидит её первой."
+    ? "Так будет выглядеть ваша визитка в открытом лотке."
     : zones[index].text;
   const selectZone = (index: number) => {
     setZone(index);
     const { pitch, yaw, opening } = !sample && index === 2 ? FLYER_VIEW : zones[index];
     animateTo({ pitch, yaw, opening });
   };
+  function inspect(part: "sleeve" | "tray" | "card") {
+    const target = part === "sleeve" ? 0 : 2;
+    setSample(part !== "card");
+    setZone(target);
+    animateTo(part === "card" ? FLYER_VIEW : zones[target]);
+    requestAnimationFrame(() => {
+      panel.current?.focus({ preventScroll: true });
+      panel.current?.scrollIntoView({ block: "start" });
+    });
+  }
+
   return <>
-    <section className="box-model" aria-label="Интерактивная модель рекламной коробки" data-print={sample ? "sample" : "concept"}>
+    {poster && <BoxParts onInspect={inspect} />}
+    {children}
+    <section ref={panel} tabIndex={-1} className="box-model" aria-label="Интерактивная модель рекламной коробки" data-print={sample ? "sample" : "concept"}>
       <div className="box-model-heading">
         <div className="box-model-print" role="group" aria-label="Оформление коробки">
           <button type="button" aria-pressed={sample} onClick={() => selectMode(true)}>Образец</button>

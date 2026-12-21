@@ -34,7 +34,7 @@ export function FlyerEditor({ flyer, onPreview }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const request = useRef(0);
   const help = useId();
-  const title = upload ? "Ваша листовка" : "Пример листовки";
+  const title = upload ? "Ваша визитка" : "Пример визитки";
   const wrongRatio = upload && upload.width * HEIGHT !== upload.height * WIDTH;
 
   // A late decode must not replace a more recent selection or a restored example.
@@ -78,19 +78,19 @@ export function FlyerEditor({ flyer, onPreview }: {
           </span>
           <span>{title}<small>Смотреть крупно</small></span>
         </button>
-        <input ref={input} hidden type="file" accept={TYPES.join(",")} aria-label="Файл листовки"
+        <input ref={input} hidden type="file" accept={TYPES.join(",")} aria-label="Файл визитки"
           onChange={event => {
             const file = event.target.files?.[0];
             event.target.value = "";
             if (file) void load(file);
           }} />
         <button type="button" className="box-upload" aria-describedby={help}
-          aria-label={upload ? "Заменить листовку" : "Загрузить листовку"} onClick={() => input.current?.click()}>
+          aria-label={upload ? "Заменить визитку" : "Загрузить визитку"} onClick={() => input.current?.click()}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" aria-hidden="true">
             <path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
           </svg>
-          {upload ? "Заменить" : "Загрузить"}<span> листовку</span>
+          {upload ? "Заменить" : "Загрузить"}<span> визитку</span>
         </button>
       </div>
       <p className="box-flyer-help" id={help}>
@@ -115,7 +115,7 @@ export function FlyerEditor({ flyer, onPreview }: {
           <button type="button" className="box-lightbox-close" onClick={() => dialog.current?.close()}>Закрыть ×</button>
         </div>
         <figure>
-          <img src={artwork.src} alt={upload ? "Загруженное изображение на листовке" : "Блокноты с вашим логотипом. Ежедневник «Красные кони» и QR-код портфолио Multibook."}
+          <img src={artwork.src} alt={upload ? "Загруженное изображение на визитке" : "Блокноты с вашим логотипом. Ежедневник «Красные кони» и QR-код портфолио Multibook."}
             style={{ objectFit: artwork.fit }} />
         </figure>
         <div>

@@ -111,3 +111,13 @@ body {
   --color-media-print: #22232c;
   --color-media-vermilion: #ed344a;
 }
+
+/* Рекламная коробка. Вариант с типографским плакатом. */
+@theme {
+  --color-poster-stock: #ecebe8;
+  --color-poster-ink: #0e0e0e;
+  --color-poster-line: #c4c3bf;
+  --color-poster-secondary: #555550;
+  --color-poster-rule: #535351;
+  --color-poster-red: #b61525;
+}

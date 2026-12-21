@@ -128,3 +128,7 @@ body:has(.box-lightbox[open]) { overflow:hidden; }
  .box-request form { padding:20px; }
  .box-message figure > img { aspect-ratio:1.1; }
 }
+.box-header nav .box-version { font-weight:550; color:var(--color-media-accent); }
+@media (max-width:760px) {
+ .box-header nav > a[href="#box-how"] { display:none; }
+}
