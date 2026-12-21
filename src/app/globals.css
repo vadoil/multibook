@@ -95,15 +95,16 @@ body {
 /* Самостоятельная посадочная рекламного носителя: красный вкладыш и графитовый футляр. */
 @theme {
   --color-media-ink: #1b1b20;
-  --color-media-paper: #f6f2e8;
+  --color-media-paper: #ffffff;
   --color-media-accent: #d62b3e;
   --color-media-white: #ffffff;
-  --color-media-line: #d3d0c8;
+  --color-media-line: #dededb;
   --color-media-muted: #65616c;
+  --color-media-soft: #f5f5f3;
 }
 
 @theme {
-  --color-media-stage: #eee8dd;
+  --color-media-stage: #f5f5f3;
   --color-media-board: #eadfd0;
   --color-media-tray: #a30928;
   --color-media-sleeve: #20282e;

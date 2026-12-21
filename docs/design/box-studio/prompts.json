@@ -1,0 +1,29 @@
+{
+  "method": "Built-in image_gen, four independent background edits; WebP encoding with sharp, no resize/crop",
+  "assets": [
+    {
+      "source": "public/box-media/box-1.webp",
+      "output": "public/box-media/studio/box-1.webp",
+      "prompt": "Use case: precise-object-edit. Edit target: the attached original photograph number 1, an actual advertising business-card box. Replace ONLY the household wooden table and room with a seamless pure white professional photography background and a soft realistic contact shadow. Preserve the photographed cardboard packaging itself absolutely unchanged: same quantity of pieces, exact camera angle and proportions, same black printed sleeve, red tray, die-cut notch, all original printing, logos, letters, Cyrillic and English text, QR code and texture. Do NOT redraw, redesign, improve, move or invent any part of the box or its print. Remove only the surrounding wooden table, room, fruit and household setting. Keep the entire packaging visible, with generous equal clean white margin and a restrained commercial product-photography finish. Match the original packaging, not a generic box. No additional text or objects. Output a single white-background photo, ready for a premium B2B website.",
+      "sha256": "72f90caa9617a87b74932a2f9a44f35e4f9e3e62a370564c15dd668a017ae898"
+    },
+    {
+      "source": "public/box-media/box-2.webp",
+      "output": "public/box-media/studio/box-2.webp",
+      "prompt": "Use case: precise-object-edit. Edit target: the attached original photograph number 2, an actual advertising business-card box. Replace ONLY the household wooden table and room with a seamless pure white professional photography background and a soft realistic contact shadow. Preserve the photographed cardboard packaging itself absolutely unchanged: same quantity of pieces, exact camera angle and proportions, same black printed sleeve, red tray, die-cut notch, all original printing, logos, letters, Cyrillic and English text, QR code and texture. Do NOT redraw, redesign, improve, move or invent any part of the box or its print. Remove only the surrounding wooden table, room, fruit and household setting. Keep the entire packaging visible, with generous equal clean white margin and a restrained commercial product-photography finish. Match the original packaging, not a generic box. No additional text or objects. Output a single white-background photo, ready for a premium B2B website.",
+      "sha256": "6ef9c0ac6efb0cc9d8a46523bb5c5f660a93f3c3e113050530749044d87223dc"
+    },
+    {
+      "source": "public/box-media/box-3.webp",
+      "output": "public/box-media/studio/box-3.webp",
+      "prompt": "Use case: precise-object-edit. Edit target: the attached original photograph number 3, an actual advertising business-card box. Replace ONLY the household wooden table and room with a seamless pure white professional photography background and a soft realistic contact shadow. Preserve the photographed cardboard packaging itself absolutely unchanged: same quantity of pieces, exact camera angle and proportions, same black printed sleeve, red tray, die-cut notch, all original printing, logos, letters, Cyrillic and English text, QR code and texture. Do NOT redraw, redesign, improve, move or invent any part of the box or its print. Remove only the surrounding wooden table, room, fruit and household setting. Keep the entire packaging visible, with generous equal clean white margin and a restrained commercial product-photography finish. Match the original packaging, not a generic box. No additional text or objects. Output a single white-background photo, ready for a premium B2B website.",
+      "sha256": "55f33d9db9403a0e98a89f447d6b7aa678ee58ccc34539cb0ce032b6076d7343"
+    },
+    {
+      "source": "public/box-media/box-4.webp",
+      "output": "public/box-media/studio/box-4.webp",
+      "prompt": "Use case: precise-object-edit. Edit target: the attached original photograph number 4, an actual advertising business-card box. Replace ONLY the household wooden table and room with a seamless pure white professional photography background and a soft realistic contact shadow. Preserve the photographed cardboard packaging itself absolutely unchanged: same quantity of pieces, exact camera angle and proportions, same black printed sleeve, red tray, die-cut notch, all original printing, logos, letters, Cyrillic and English text, QR code and texture. Do NOT redraw, redesign, improve, move or invent any part of the box or its print. Remove only the surrounding wooden table, room, fruit and household setting. Keep the entire packaging visible, with generous equal clean white margin and a restrained commercial product-photography finish. Match the original packaging, not a generic box. No additional text or objects. Output a single white-background photo, ready for a premium B2B website.",
+      "sha256": "7c3667e034fdcf5c64b7781c75f0f591cfb11033e9a6b04400bbb95d836da298"
+    }
+  ]
+}
