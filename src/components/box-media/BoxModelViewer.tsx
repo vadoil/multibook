@@ -5,7 +5,7 @@ import { FlyerEditor, useBoxFlyer } from "./BoxFlyer";
 import { boxCamera } from "./boxCamera";
 import "./box-model.css";
 
-const INITIAL = { pitch: -35, yaw: -28, opening: .68 };
+const INITIAL = { pitch: -30, yaw: -40, opening: .68 };
 const FLYER_VIEW = { pitch: -64, yaw: -9, opening: 1 };
 const zones = [
   { title: "На футляре", text: "Логотип и графику видно ещё до того, как клиент откроет коробку.", pitch: -52, yaw: -19, opening: .2 },

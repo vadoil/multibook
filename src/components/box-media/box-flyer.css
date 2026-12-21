@@ -1,4 +1,4 @@
-.box-model[data-print=concept] .bm-card-stack { transform:translate3d(0,-45px,0) rotateX(90deg); }
+.box-model[data-print=concept] .bm-card-stack { --stack-top:-45px; }
 .box-model[data-print=concept] :is(.bm-sleeve-bottom-inner,.bm-sleeve-back-inner) { background:var(--color-media-ink); }
 .bm-flyer {
   position:absolute;

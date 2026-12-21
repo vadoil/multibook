@@ -20,31 +20,68 @@
 .bm-sleeve-back { transform:translateZ(-95px) rotateY(180deg); }
 .bm-sleeve-back-inner { transform:translateZ(-92px); background-color:var(--color-media-board); }
 .bm-sleeve-top,.bm-sleeve-top-inner,.bm-sleeve-bottom,.bm-sleeve-bottom-inner { width:300px; height:190px; margin-left:-150px; margin-top:-95px; }
-.bm-sleeve-top,.bm-sleeve-top-inner { clip-path:polygon(0 0,100% 0,100% 33%,80% 33%,74% 34%,69% 38%,67% 44%,67% 56%,69% 62%,74% 66%,80% 67%,100% 67%,100% 100%,0 100%); }
-.bm-sleeve-top { transform:translateY(-70px) rotateX(90deg); background-image:url('/box-media/textures/sleeve-top.webp'); }
+/* One centred 80 px thumb opening through the lid, its folded rim and both faces of the tray end. */
+.bm-sleeve-top,.bm-sleeve-top-inner {
+  clip-path:path("M0 0 H300 V55 H214 A40 40 0 0 0 214 135 H300 V190 H0 Z");
+}
+.bm-sleeve-top {
+  transform:translateY(-70px) rotateX(90deg);
+  background-image:url('/box-media/textures/sleeve-top.webp');
+  background-size:100% 111%;
+}
 .bm-sleeve-top-inner { transform:translateY(-67px) rotateX(-90deg); background-color:var(--color-media-board); }
 .bm-sleeve-bottom { transform:translateY(70px) rotateX(-90deg); }
 .bm-sleeve-bottom-inner { transform:translateY(67px) rotateX(90deg); background-color:var(--color-media-board); }
 .bm-sleeve-rim { width:190px; height:140px; margin-left:-95px; margin-top:-70px; border:3px solid var(--color-media-board); background:transparent; outline:0; }
 .bm-sleeve-rim-left { transform:translateX(-150px) rotateY(-90deg); }
-.bm-sleeve-rim-right { transform:translateX(150px) rotateY(90deg); clip-path:polygon(0 0,33% 0,33% 4%,67% 4%,67% 0,100% 0,100% 100%,0 100%); }
+.bm-sleeve-rim-right { transform:translateX(150px) rotateY(90deg); clip-path:path("M0 0 H55 V4 H135 V0 H190 V140 H0 Z"); }
 .bm-tray .bm-plane { width:294px; height:128px; margin-left:-147px; margin-top:-64px; background-color:var(--color-media-tray); }
 .bm-tray-front { transform:translateZ(89px); background-image:url('/box-media/textures/tray-front.webp'); }
 .bm-tray-front-inner { transform:translateZ(87px) rotateY(180deg); }
 .bm-tray-back { transform:translateZ(-89px) rotateY(180deg); background-color:var(--color-media-sleeve)!important; }
 .bm-tray-message { transform:translateZ(-87px); background-image:url('/box-media/textures/inside-message.webp'); }
 .bm-tray .bm-tray-left,.bm-tray .bm-tray-left-inner,.bm-tray .bm-tray-right,.bm-tray .bm-tray-right-inner { width:178px; height:128px; margin-left:-89px; margin-top:-64px; }
-.bm-tray-left { transform:translateX(-147px) rotateY(-90deg); background-color:var(--color-media-sleeve)!important; }
+/* PUSH is printed on the flat end opposite the cut-out. Crop the photo to the print. */
+.bm-tray-left {
+  transform:translateX(-147px) rotateY(-90deg);
+  background-image:url('/box-media/textures/tray-end.webp');
+  background-size:112% 118%;
+  background-position:65% 73%;
+}
 .bm-tray-left-inner { transform:translateX(-145px) rotateY(90deg); }
-.bm-tray-right { transform:translateX(147px) rotateY(90deg); background-image:url('/box-media/textures/tray-end.webp'); }
+.bm-tray-right,.bm-tray-right-inner {
+  clip-path:path("M0 0 H49 V54 A40 40 0 0 0 129 54 V0 H178 V128 H0 Z");
+}
+.bm-tray .bm-tray-right { transform:translateX(147px) rotateY(90deg); background-color:var(--color-media-sleeve); }
 .bm-tray-right-inner { transform:translateX(145px) rotateY(-90deg); }
+.bm-tray-right::before,.bm-tray-right-inner::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:48px;
+  width:82px;
+  height:95px;
+  border:1px solid var(--color-media-board);
+  border-top:0;
+  border-radius:0 0 41px 41px;
+}
 .bm-tray .bm-tray-bottom,.bm-tray .bm-tray-floor { width:294px; height:178px; margin-left:-147px; margin-top:-89px; }
 .bm-tray-bottom { transform:translateY(64px) rotateX(-90deg); background-color:var(--color-media-board)!important; }
 .bm-tray-floor { transform:translateY(62px) rotateX(90deg); }
-.bm-card-stack { position:absolute; width:286px; height:170px; margin-left:-143px; margin-top:-85px; padding:16px 0 0 144px; transform:translate3d(0,-7px,0) rotateX(90deg); transform-style:preserve-3d; background:var(--color-media-white); color:var(--color-media-ink); backface-visibility:hidden; font:550 13px/1.24 var(--font-sans); box-shadow:0 0 0 1px var(--color-media-board); }
+.bm-card-stack { --stack-top:-7px; position:absolute; width:286px; height:170px; margin-left:-143px; margin-top:-85px; padding:16px 0 0 144px; transform:translate3d(0,var(--stack-top),0) rotateX(90deg); transform-style:preserve-3d; background:var(--color-media-white); color:var(--color-media-ink); backface-visibility:hidden; font:550 13px/1.24 var(--font-sans); box-shadow:0 0 0 1px var(--color-media-board); }
 .bm-card-stack > svg { position:absolute; left:25px; top:25px; width:72px; color:var(--color-media-accent); }
-.bm-card-stack:before,.bm-card-stack:after { content:""; position:absolute; inset:0; background:var(--color-media-paper); border:1px solid var(--color-media-board); backface-visibility:hidden; transform:translateZ(-3px); }
-.bm-card-stack:after { transform:translateZ(-6px); }
+/* The cut-out exposes the edge of the stack down to the tray floor. */
+.bm-card-stack::after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:100%;
+  width:calc(62px - var(--stack-top));
+  height:100%;
+  transform-origin:left center;
+  transform:rotateY(90deg);
+  background:repeating-linear-gradient(90deg,var(--color-media-white) 0 1px,var(--color-media-line) 1px 2px);
+}
 .box-model-hotspot { position:absolute; z-index:3; width:44px; height:44px; transform:translate(-50%,-50%); display:grid; place-items:center; cursor:pointer; padding:0; border:0; background:transparent; }
 .box-model-hotspot > span { display:grid; place-items:center; width:27px; height:27px; border:2px solid var(--color-media-white); border-radius:50%; background:var(--color-media-ink); color:var(--color-media-white); font-size:12px; font-weight:650; box-shadow:0 0 0 5px color-mix(in srgb,var(--color-media-white) 35%,transparent); }
 .box-model-hotspot[aria-pressed=true] > span { background:var(--color-media-accent); }
