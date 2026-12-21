@@ -1,3 +1,23 @@
+.constructor-page { padding-top:16px; }
+.constructor-page .breadcrumbs { margin-bottom:10px; }
+.constructor-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+.store-main .page-shell.constructor-page .constructor-heading h1 { font-size:clamp(36px,4.35vw,58px); }
+.constructor-builder { margin-top:24px; }
+@media (min-width:1024px) {
+  .constructor-desktop-price .constructor-price { grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:22px; }
+  .constructor-desktop-price .constructor-price-line { justify-content:flex-start; gap:12px; }
+}
+@media (max-width:1023px) {
+  .constructor-page .constructor-builder { row-gap:14px; grid-template-columns:minmax(0,1fr); }
+  .constructor-heading nav { width:100%; }
+}
+@media (max-width:760px) {
+  .constructor-page { padding-top:8px; }
+  .constructor-page .breadcrumbs { margin-bottom:4px; }
+  .constructor-heading { gap:14px; }
+  .constructor-heading .constructor-format-tab { gap:4px; padding-block:5px; }
+  .constructor-heading .constructor-format-tab .text-xs { font-size:11px; }
+}
 .constructor-stage { padding: 20px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-card); }
 .constructor-main-book { max-width: 280px; }
 .constructor-summary-toggle { display: none; }
@@ -61,12 +81,12 @@
 @media (max-width: 760px) {
  .constructor-accessory-photo { aspect-ratio: 4 / 3; }
  .constructor-page > p:not(:first-child) { font-size: 14px; line-height: 1.55; }
- .constructor-page .constructor-format-tab { min-height: 76px; }
+ .constructor-page .constructor-format-tab { min-height: 68px; }
  .constructor-page .constructor-format-tab > span:first-child { height: 24px; }
  .constructor-page .constructor-format-tab > span:first-child > span { max-height: 24px; width: 18px !important; }
- .constructor-builder { margin-top: 24px; }
+ .constructor-builder { margin-top: 14px; }
  .constructor-main-book { max-width: 200px; }
- .constructor-stage { padding: 16px 12px; }
+ .constructor-stage { padding: 6px 10px 14px; }
  .constructor-stage .store-tabs-row { gap: 6px; }
  .constructor-included { padding: 12px; gap: 12px; }
 }

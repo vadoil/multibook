@@ -1,16 +1,15 @@
 .corporate-page { color: var(--color-press); }
 .corporate-page :is(section, #portfolio, #details, #brief) { scroll-margin-top: 120px; }
-.corporate-page .breadcrumbs { margin-bottom: 24px; }
+.corporate-page .breadcrumbs { margin-bottom: 14px; }
 .corporate-hero { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: clamp(32px, 4vw, 64px); align-items: center; padding-bottom: 30px; }
-.corporate-hero-copy { min-width: 0; padding-block: 20px; }
+.corporate-hero-copy { min-width: 0; padding-bottom: 14%; }
 .store-main .page-shell.corporate-page .corporate-maker { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; margin: 0 0 24px; }
-.corporate-maker svg { width: 23px; height: 23px; flex: none; }
+.corporate-maker svg { color:var(--color-accent); width: 23px; height: 23px; flex: none; }
 .store-main .page-shell.corporate-page .corporate-hero h1 { font-size: clamp(44px, 4.7vw, 66px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 24px; text-wrap: initial; }
-.corporate-hero-copy > p:not(.corporate-maker, .corporate-maker-note) { max-width: 38ch; line-height: 1.65; }
+.corporate-hero-copy > p:not(.corporate-maker) { max-width: 38ch; line-height: 1.65; }
 .corporate-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
 .corporate-text-link { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; font-size: 14px; text-decoration: underline; text-underline-offset: 5px; }
 .corporate-text-link:hover { text-decoration-thickness: 2px; }
-.store-main .page-shell.corporate-page .corporate-maker-note { max-width: 32ch; margin-top: 30px; font-size: 13px; color: var(--color-muted); }
 .corporate-hero-gallery { min-width: 0; }
 .corporate-hero-gallery figure { margin: 0; }
 .corporate-hero-gallery figure > a { display: block; overflow: hidden; border-radius: 8px; cursor: zoom-in; }
@@ -79,24 +78,26 @@ body:has(.corporate-lightbox[open]) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .corporate-page :is(section, #portfolio, #details, #brief) { scroll-margin-top: 86px; }
-  .corporate-page .breadcrumbs { font-size: 12px; margin-bottom: 16px; }
+  .corporate-page .breadcrumbs { font-size: 12px; margin-bottom: 8px; }
   .corporate-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-bottom: 0; }
   .corporate-hero-copy { padding: 0; }
   .store-main .page-shell.corporate-page .corporate-maker { font-size: 12px; margin-bottom: 18px; }
   .store-main .page-shell.corporate-page .corporate-hero h1 { font-size: clamp(38px, 11vw, 48px); margin-bottom: 18px; }
-  .store-main .page-shell.corporate-page .corporate-hero-copy > p:not(.corporate-maker, .corporate-maker-note) { font-size: 14px; line-height: 1.6; }
+  .store-main .page-shell.corporate-page .corporate-hero-copy > p:not(.corporate-maker) { font-size: 14px; line-height: 1.6; }
   .corporate-hero-actions { margin-top: 20px; gap: 12px; }
   .corporate-hero-actions .gift-action { min-height: 48px; padding: 10px 15px; font-size: 13px; }
   .corporate-text-link { font-size: 13px; gap: 8px; }
-  .store-main .page-shell.corporate-page .corporate-maker-note { display: none; }
   .corporate-hero-gallery figcaption { min-height: 70px; padding-block: 12px; font-size: 12px; }
   .corporate-hero-thumbs { gap: 7px; }
+  .corporate-hero-thumbs button { min-height:44px; }
   .corporate-section { padding-top: 26px; }
   .corporate-section-heading { display: block; margin-bottom: 22px; }
   .corporate-section-heading > a { margin-top: 10px; }
   .corporate-section-heading p { font-size: 14px; }
-  .corporate-gallery-portfolio .corporate-gallery-rail { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .corporate-gallery-portfolio .corporate-gallery-rail > li:first-child { grid-column: auto; grid-row: auto; }
+  .corporate-gallery-portfolio .corporate-gallery-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .corporate-gallery-portfolio .corporate-gallery-rail > li:nth-child(3n+1) { grid-column: 1/-1; grid-row: auto; }
+  .corporate-gallery-portfolio .corporate-photo-zoom { width: 26px; height: 26px; bottom: 6px; right: 6px; }
+  .corporate-gallery-portfolio .corporate-photo-zoom svg { width: 15px; height: 15px; }
   .corporate-options { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .corporate-options h3 { margin-top: 16px; }
   .corporate-page .gift-brief .corporate-brief-copy > img { width: min(210px, 100%); margin-bottom: 20px; }

@@ -16,7 +16,7 @@ export function HomeStorefront({ products }: { products: Product[] }) {
   return (
     <section className="home-shop" id="shop" aria-labelledby="home-shop-title">
       <div className="home-shop-heading">
-        <div><h2 id="home-shop-title">Витрина</h2><p>Готовые блокноты, тетради и сменные страницы.</p></div>
+        <h2 id="home-shop-title">Витрина</h2>
         <Link className="shop-all" href="/catalog">Весь магазин <span aria-hidden="true">↗</span></Link>
       </div>
       <nav className="home-shop-categories" aria-label="Что ищете в магазине">

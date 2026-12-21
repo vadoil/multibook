@@ -1,18 +1,25 @@
-const scenes: Record<string, { background: string; product: string; pose: string; alt: string }> = {
-  "city-meeting": { background: "meeting-v1", product: "/hero/usage/bird-open-original.jpg", pose: "open", alt: "Раскрытый ежедневник «Важная птица» с настоящими страницами и дисками" },
-  "premium-executive": { background: "morning-v1", product: "/hero/paper-lifestyle-desk-product.webp", pose: "lying", alt: "Ежедневник «Золотое время» с ручкой на рабочем столе" },
-  "premium-coaching": { background: "workshop-v1", product: "/hero/paper-premium-coaching-product.webp", pose: "flat", alt: "Ежедневник «Ботаника» для рабочих заметок" },
-  "premium-city-night": { background: "meeting-v1", product: "/hero/paper-premium-city-night-product.webp", pose: "flat", alt: "Ежедневник «Красные кони» на столе для встречи" },
-  "premium-academy": { background: "workshop-v1", product: "/hero/paper-premium-academy-product.webp", pose: "flat", alt: "Ежедневник «Весна» в пространстве для обучения" },
+/** Existing editorial photographs. Each cover is the catalogue item for the slide's UID.
+ * Sources and masks: docs/design/wallpapers and docs/design/paper-hero. */
+const scenes: Record<string, [string, string]> = {
+  "city-meeting": ["paper-lifestyle-gallery", "Ежедневник «Важная птица» с золотым тиснением на мраморной подставке"],
+  "premium-executive": ["gold-workshop", "Ежедневник «Золотое время» с ручкой на рабочем столе"],
+  "premium-coaching": ["botanika-herbarium", "Ежедневник «Ботаника» с зелёными дисками и клапаном"],
+  "premium-city-night": ["koni-walnut", "Ежедневник «Красные кони» на столе у лампы"],
+  "premium-academy": ["vesna-linen", "Светлая обложка ежедневника «Весна» с рисунком птицы"],
 };
 
-/** Generated surroundings and authentic catalogue RGB remain separate, inspectable layers. */
 export function RetailScene({ scene }: { scene: string }) {
-  const item = scenes[scene] ?? scenes["city-meeting"];
-  return <>
-    <img className="usage-environment" src={`/hero/usage/${item.background}.webp`} width={1536} height={1024} fetchPriority="high" alt="" />
-    <div className={`usage-product usage-product-${item.pose}`}>
-      <img src={item.product} alt={item.alt} fetchPriority="high" width={item.pose === "open" ? 1500 : 1100} height={item.pose === "open" ? 2000 : 1100} />
+  const [file, alt] = scenes[scene] ?? scenes["city-meeting"];
+  const stand = file === "paper-lifestyle-gallery";
+  return (
+    <div className={stand ? "retail-shot retail-stand" : "retail-shot"}>
+      <img
+        src={`/hero/${file}-1600.webp`}
+        srcSet={`/hero/${file}-1600.webp 1600w, /hero/${file}-${stand ? 2048 : 2560}.webp ${stand ? 2048 : 2560}w`}
+        sizes="(max-width: 700px) 170vw, (max-width: 1280px) 100vw, 1200px"
+        width={1600} height={900} fetchPriority="high" alt={stand ? "" : alt}
+      />
+      {stand && <img className="retail-cover" src="/hero/paper-lifestyle-gallery-product.webp" width={936} height={1128} fetchPriority="high" alt={alt} />}
     </div>
-  </>;
+  );
 }
