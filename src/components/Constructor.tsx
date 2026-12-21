@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useMemo, useState } from "react";
 import { cart, useCart } from "@/lib/cart";
 import { FORMATS, type FormatKey } from "@/lib/formats";
 import { formatPrice } from "@/lib/money";
-import { type NotebookLook, type Ruling } from "./NotebookPreview";
+import { NotebookPreview, type NotebookLook, type Ruling } from "./NotebookPreview";
 import { NotebookModelViewer } from "./constructor/NotebookModelViewer";
 import { PageSwatch } from "./Swatches";
 import { CategoryTabIcon, StoreTabButton, StoreTabLink } from "./store/StoreTab";
@@ -304,6 +304,45 @@ export function Constructor({
     </>
   );
 
+  const mobileBar = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  const [showReturn, setShowReturn] = useState(false);
+  useEffect(() => {
+    const bar = mobileBar.current;
+    const model = preview.current?.querySelector(".notebook-model-stage");
+    if (!bar || !model) return;
+
+    // The pinned header and total obscure part of the viewport, including
+    // when the total wraps onto another line or the phone rotates.
+    let observer: IntersectionObserver | undefined;
+    const resize = new ResizeObserver(() => {
+      observer?.disconnect();
+      if (!bar.offsetHeight) {
+        setShowReturn(false);
+        return;
+      }
+      const top = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
+      observer = new IntersectionObserver(([entry]) => {
+        setShowReturn(!entry.isIntersecting && entry.boundingClientRect.bottom <= top);
+      }, { rootMargin: `-${top}px 0px 0px` });
+      observer.observe(model);
+    });
+    resize.observe(bar);
+    return () => { resize.disconnect(); observer?.disconnect(); };
+  }, []);
+
+  function returnToModel() {
+    const bar = mobileBar.current;
+    const panel = preview.current;
+    const model = panel?.querySelector<HTMLElement>(".notebook-model-stage");
+    if (!bar || !panel || !model) return;
+    model.focus({ preventScroll: true });
+    window.scrollBy({
+      top: panel.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 6,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
   const priceRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const bar = priceRef.current;
@@ -332,12 +371,22 @@ export function Constructor({
 
   return (
     <div className="constructor-builder mt-8 grid gap-10">
-      <div data-constructor-purchase className="constructor-mobile-price lg:hidden">{purchase}</div>
+      <div ref={mobileBar} data-constructor-purchase className="constructor-mobile-price lg:hidden">
+        {showReturn && (
+          <button type="button" className="constructor-return" onClick={returnToModel} aria-label="Вернуться к 3D-просмотру блокнота">
+            <NotebookPreview look={look} view={view} label="Ваша сборка" />
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M8 14V2M2.5 7.5 8 2l5.5 5.5" />
+            </svg>
+          </button>
+        )}
+        {purchase}
+      </div>
       {/* Превью: на телефоне сверху, на десктопе — липкая колонка справа. */}
       <aside className="constructor-preview lg:order-2">
         <div ref={priceRef} className="constructor-desktop-price hidden lg:block">{purchase}</div>
         <div className="constructor-scroll">
-        <div className="constructor-stage">
+        <div ref={preview} className="constructor-stage">
           <NotebookModelViewer look={look} face={view} onFaceChange={setView} blocks={chosen} spareBlocks={!parts} label={F.label} />
           <p className="text-center text-sm text-muted">
             {F.label} · {F.size}
